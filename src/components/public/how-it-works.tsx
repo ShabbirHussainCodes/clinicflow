@@ -27,7 +27,7 @@ export function HowItWorks() {
           id="how-heading"
           eyebrow="How booking works"
           title="Four steps, about a minute"
-          description="No phone call, no account and no waiting for a call back."
+          description="Choose your time online. The clinic will contact you to confirm your appointment."
         />
         <ol className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {STEPS.map((step, index) => (

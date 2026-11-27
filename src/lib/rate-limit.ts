@@ -10,6 +10,7 @@
 
 interface Bucket {
   hits: number[];
+  windowMs: number;
 }
 
 const buckets = new Map<string, Bucket>();
@@ -27,8 +28,9 @@ export function rateLimit(
   windowMs: number,
   now: number = Date.now(),
 ): RateLimitResult {
-  sweep(now, windowMs);
-  const bucket = buckets.get(key) ?? { hits: [] };
+  sweep(now);
+  const bucket = buckets.get(key) ?? { hits: [], windowMs };
+  bucket.windowMs = windowMs;
   const cutoff = now - windowMs;
   bucket.hits = bucket.hits.filter((time) => time > cutoff);
 
@@ -47,13 +49,13 @@ export function rateLimit(
   return { allowed: true, remaining: limit - bucket.hits.length, retryAfterSeconds: 0 };
 }
 
-function sweep(now: number, windowMs: number) {
+function sweep(now: number) {
   // Drop stale buckets at most once a minute so memory cannot grow without bound.
   if (now - lastSweep < 60_000) return;
   lastSweep = now;
   for (const [key, bucket] of buckets) {
     const newest = bucket.hits[bucket.hits.length - 1];
-    if (newest === undefined || newest <= now - windowMs) buckets.delete(key);
+    if (newest === undefined || newest <= now - bucket.windowMs) buckets.delete(key);
   }
 }
 

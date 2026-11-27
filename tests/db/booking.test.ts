@@ -169,6 +169,48 @@ describe.skipIf(!available)("booking", () => {
   });
 
   describe("concurrency", () => {
+    it("serializes the per-phone cap even when patients book different doctors", async () => {
+      const other = await createFixture();
+      const phone = nextPhone();
+      const date = await f.day(17);
+      const start = await startOf(date, "10:00");
+      expect((await book(f, await startOf(date, "09:00"), { phone })).ok).toBe(true);
+      expect((await book(f, await startOf(date, "09:30"), { phone })).ok).toBe(true);
+      const first = await pool.connect();
+      const second = await pool.connect();
+      let pending: ReturnType<typeof book> | undefined;
+      try {
+        await first.query("begin");
+        await second.query("begin");
+        const {
+          rows: [backend],
+        } = await second.query("select pg_backend_pid() as pid");
+        expect((await book(f, start, { phone, client: first })).ok).toBe(true);
+        pending = book(other, start, { phone, client: second });
+        await expect
+          .poll(
+            async () =>
+              (
+                await one<{ waiting: boolean }>(
+                  "select wait_event = 'advisory' as waiting from pg_stat_activity where pid = $1",
+                  [backend.pid],
+                )
+              ).waiting,
+          )
+          .toBe(true);
+        await first.query("commit");
+        expect(await pending).toEqual({ ok: false, error: "too_many_bookings" });
+        await second.query("commit");
+      } finally {
+        await first.query("rollback");
+        await pending;
+        await second.query("rollback");
+        first.release();
+        second.release();
+        await destroyFixture(other);
+      }
+    });
+
     it("lets exactly one of many simultaneous requests win the same slot", async () => {
       const start = await startOf(await f.day(7), "09:00");
       const attempts = 25;

@@ -96,7 +96,7 @@ test.describe("mobile layouts", () => {
     await page.waitForTimeout(3200);
     await page.getByTestId("step-next").click();
 
-    await expect(page.getByTestId("confirmation-heading")).toHaveText("Your appointment is booked");
+    await expect(page.getByTestId("confirmation-heading")).toHaveText("Your appointment is reserved");
     await expectNoHorizontalScroll(page, "confirmation");
     const reference = (await page.getByTestId("booking-reference").textContent())?.trim() ?? "";
     const { data } = await serviceClient()

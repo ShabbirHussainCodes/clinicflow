@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Ban, CalendarClock, CheckCheck, CircleCheck, UserX } from "lucide-react";
 
@@ -47,7 +47,11 @@ export function AppointmentActions({
   function run(action: () => Promise<ActionResult>, after?: () => void) {
     setFeedback(null);
     startTransition(async () => {
-      const result = await action();
+      const result = await action().catch(() => ({
+        ok: false as const,
+        message:
+          "The connection was interrupted. Refresh to check the appointment before trying again.",
+      }));
       setFeedback({ tone: result.ok ? "success" : "danger", message: result.message });
       if (result.ok) {
         after?.();
@@ -180,21 +184,23 @@ export function AppointmentActions({
         </div>
       </Dialog>
 
-      <RescheduleDialog
-        open={rescheduleOpen}
-        onClose={() => setRescheduleOpen(false)}
-        appointmentId={appointmentId}
-        timeZone={timeZone}
-        today={today}
-        lastDate={lastDate}
-        onDone={(result) => {
-          setFeedback({ tone: result.ok ? "success" : "danger", message: result.message });
-          if (result.ok) {
-            setRescheduleOpen(false);
-            router.refresh();
-          }
-        }}
-      />
+      {rescheduleOpen ? (
+        <RescheduleDialog
+          open={rescheduleOpen}
+          onClose={() => setRescheduleOpen(false)}
+          appointmentId={appointmentId}
+          timeZone={timeZone}
+          today={today}
+          lastDate={lastDate}
+          onDone={(result) => {
+            setFeedback({ tone: result.ok ? "success" : "danger", message: result.message });
+            if (result.ok) {
+              setRescheduleOpen(false);
+              router.refresh();
+            }
+          }}
+        />
+      ) : null}
     </div>
   );
 }
@@ -223,7 +229,11 @@ function RescheduleDialog({
   const [note, setNote] = useState("");
   const [pending, startTransition] = useTransition();
 
+  const slotsRequest = useRef(0);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
   async function onDateChange(value: string) {
+    const request = ++slotsRequest.current;
     setDate(value);
     setChosen("");
     setSlots([]);
@@ -232,7 +242,10 @@ function RescheduleDialog({
       return;
     }
     setSlotsState("loading");
-    const result = await loadRescheduleSlotsAction({ appointmentId, date: value });
+    const result = await loadRescheduleSlotsAction({ appointmentId, date: value }).catch(() => ({
+      ok: false as const,
+    }));
+    if (request !== slotsRequest.current) return;
     if (result.ok) {
       setSlots(result.slots);
       setSlotsState("ready");
@@ -242,21 +255,34 @@ function RescheduleDialog({
   }
 
   function save() {
+    setSaveError(null);
     startTransition(async () => {
-      const result = await rescheduleAction({ appointmentId, startAt: chosen, note });
-      onDone(result);
+      const result = await rescheduleAction({ appointmentId, startAt: chosen, note }).catch(() => ({
+        ok: false as const,
+        message:
+          "The connection was interrupted. Refresh to check the appointment before trying again.",
+      }));
+      if (result.ok) onDone(result);
+      else setSaveError(result.message);
     });
   }
 
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={() => {
+        if (!pending) onClose();
+      }}
       title="Reschedule appointment"
       description="Only times that are genuinely free for this doctor are offered. The patient keeps the same booking reference."
       testId="reschedule-dialog"
     >
       <div className="space-y-5">
+        {saveError ? (
+          <Alert tone="danger" title="Please check the appointment">
+            {saveError}
+          </Alert>
+        ) : null}
         <TextField
           label="New date"
           type="date"
@@ -271,7 +297,11 @@ function RescheduleDialog({
             <p className="text-sm text-ink-500">Loading available times…</p>
           ) : null}
           {slotsState === "error" ? (
-            <Alert tone="danger" title="Couldn't load times for that day" />
+            <Alert tone="danger" title="Couldn't load times for that day">
+              <Button variant="secondary" onClick={() => void onDateChange(date)}>
+                Retry
+              </Button>
+            </Alert>
           ) : null}
           {slotsState === "ready" && slots.length === 0 ? (
             <Alert tone="info" title="No free times on this day">

@@ -45,6 +45,11 @@ function supabaseStore(): EventStore {
       if (error) throw error;
       return (data ?? []) as ClaimedEvent[];
     },
+    async prepare(id) {
+      const { data, error } = await supabase.rpc("prepare_automation_event", { p_event_id: id });
+      if (error) throw error;
+      return data === true;
+    },
     async complete(id) {
       const { error } = await supabase.rpc("complete_automation_event", { p_event_id: id });
       if (error) throw error;

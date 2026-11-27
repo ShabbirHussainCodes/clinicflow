@@ -19,6 +19,7 @@ const STATUS_STYLE: Record<string, string> = {
   delivered: "bg-sage-50 text-sage-700",
   failed: "bg-clay-50 text-clay-700",
   dead: "bg-danger-50 text-danger-700",
+  discarded: "bg-slate-50 text-slate-700",
 };
 
 export default async function EventsPage() {
@@ -28,7 +29,7 @@ export default async function EventsPage() {
     getClinicSettings(),
   ]);
   const configured = isDispatcherConfigured();
-  const order = ["pending", "processing", "delivered", "failed", "dead"];
+  const order = ["pending", "processing", "delivered", "failed", "dead", "discarded"];
 
   return (
     <>
@@ -55,7 +56,10 @@ export default async function EventsPage() {
         )}
       </Alert>
 
-      <section aria-label="Event counts" className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <section
+        aria-label="Event counts"
+        className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
+      >
         {order.map((status) => (
           <div
             key={status}

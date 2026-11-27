@@ -26,7 +26,7 @@ export async function GET(
   } catch {
     return new NextResponse("Service unavailable", { status: 503 });
   }
-  if (!confirmation || confirmation.status === "cancelled") {
+  if (!confirmation || !["pending", "confirmed"].includes(confirmation.status)) {
     return new NextResponse("Not found", { status: 404 });
   }
 

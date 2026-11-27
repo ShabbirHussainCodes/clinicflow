@@ -222,6 +222,53 @@ describe.skipIf(!available)("automation event outbox", () => {
       await expect(pool.query(`select public.enqueue_due_reminders(500)`)).rejects.toThrow();
     });
 
+    it("discards a claimed reminder when staff cancel the appointment", async () => {
+      const appt = await upcoming(9);
+      await pool.query("select public.enqueue_due_reminders(24)");
+      const reminder = (await eventsFor(appt.reference)).find(
+        (e) => e.event_type === "appointment.reminder_due",
+      )!;
+      expect(await claimMine([reminder.id])).toHaveLength(1);
+      await pool.query("update appointments set status = 'cancelled' where id = $1", [appt.id]);
+      expect(
+        (await one("select status from automation_events where id = $1", [reminder.id])).status,
+      ).toBe("discarded");
+      expect(
+        (await one("select public.prepare_automation_event($1) as ready", [reminder.id])).ready,
+      ).toBe(false);
+      expect(await claimMine([reminder.id])).toHaveLength(0);
+      const retried = await asRole("authenticated", adminId, (c) =>
+        c.query("select public.admin_retry_automation_event($1) as r", [reminder.id]),
+      );
+      expect(retried.rows[0].r).toEqual({ ok: false, error: "not_retryable" });
+      expect(
+        (await eventsFor(appt.reference)).some((e) => e.event_type === "appointment.cancelled"),
+      ).toBe(true);
+    });
+
+    it("rechecks a mismatched reminder snapshot immediately before sending", async () => {
+      const appt = await upcoming(10);
+      await pool.query("select public.enqueue_due_reminders(24)");
+      const reminder = (await eventsFor(appt.reference)).find(
+        (e) => e.event_type === "appointment.reminder_due",
+      )!;
+      expect(await claimMine([reminder.id])).toHaveLength(1);
+      expect(
+        (await one("select public.prepare_automation_event($1) as ready", [reminder.id])).ready,
+      ).toBe(true);
+      // Simulate a stale queued snapshot independently of the appointment trigger.
+      await pool.query(
+        `update automation_events set payload = jsonb_set(payload, '{data,appointment,start_at}', to_jsonb((now() - interval '1 hour')::text)) where id = $1`,
+        [reminder.id],
+      );
+      expect(
+        (await one("select public.prepare_automation_event($1) as ready", [reminder.id])).ready,
+      ).toBe(false);
+      expect(
+        (await one("select status from automation_events where id = $1", [reminder.id])).status,
+      ).toBe("discarded");
+    });
+
     it("queues a fresh reminder when an appointment is moved to a new time", async () => {
       const appt = await upcoming(8);
       await pool.query(`select public.enqueue_due_reminders(24)`);
@@ -231,6 +278,13 @@ describe.skipIf(!available)("automation event outbox", () => {
       );
       await pool.query(`select public.enqueue_due_reminders(24)`);
       expect(await remindersFor(appt.reference)).toHaveLength(2);
+      const reminders = (await eventsFor(appt.reference)).filter(
+        (e) => e.event_type === "appointment.reminder_due",
+      );
+      expect(reminders.filter((e) => e.status === "discarded")).toHaveLength(1);
+      const claimed = await claimMine(reminders.map((e) => e.id));
+      expect(claimed).toHaveLength(1);
+      expect(claimed[0]?.id).toBe(reminders.find((e) => e.status === "pending")?.id);
     });
   });
 

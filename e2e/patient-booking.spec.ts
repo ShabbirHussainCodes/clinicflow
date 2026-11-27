@@ -56,7 +56,7 @@ test.describe("patient booking flow", () => {
 
     // 6. confirmation
     await expect(page).toHaveURL(/\/book\/confirmation\/CF-[A-Z2-9]{5}-[A-Z2-9]{5}$/);
-    await expect(page.getByTestId("confirmation-heading")).toHaveText("Your appointment is booked");
+    await expect(page.getByTestId("confirmation-heading")).toHaveText("Your appointment is reserved");
     const reference = (await page.getByTestId("booking-reference").textContent())?.trim() ?? "";
     expect(reference).toMatch(/^CF-[A-Z2-9]{5}-[A-Z2-9]{5}$/);
 

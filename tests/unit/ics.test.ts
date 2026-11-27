@@ -32,7 +32,7 @@ describe("buildIcs", () => {
     expect(ics).toContain(
       "LOCATION:Sanjeevani Family Clinic\\, Shop 4\\, Jasmine Court\\, Pune 411099",
     );
-    expect(ics.replace(/\r\n /g, "")).toContain("minutes early\; bring reports.");
+    expect(ics.replace(/\r\n /g, "")).toContain("minutes early\\; bring reports.");
     expect(ics.replace(/\r\n /g, "")).toContain("CF-7K4MP-9QXD2.\\nPlease");
   });
 

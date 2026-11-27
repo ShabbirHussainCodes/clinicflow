@@ -148,7 +148,7 @@ export function StepDateTime({
                               <label
                                 key={slot.start}
                                 className={cn(
-                                  "flex min-h-11 cursor-pointer items-center justify-center rounded-sm border text-sm font-semibold transition-colors",
+                                  "flex min-h-11 cursor-pointer items-center justify-center rounded-sm border text-sm font-semibold",
                                   "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-500",
                                   checked
                                     ? "border-brand-700 bg-brand-700 text-white"

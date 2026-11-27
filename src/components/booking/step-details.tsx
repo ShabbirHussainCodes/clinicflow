@@ -87,7 +87,7 @@ export function StepDetails({
           inputMode="email"
           autoComplete="email"
           optional
-          hint="For a copy of your booking details."
+          hint="An optional way for the clinic to contact you about this appointment."
           value={values.email}
           error={errors.email}
           onChange={(event) => onChange("email", event.target.value)}

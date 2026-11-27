@@ -144,6 +144,7 @@ All database changes live in versioned files under `supabase/migrations/`. The f
 `supabase/seed.sql` (dates are relative to "today", so the demo always looks current).
 
 ```bash
+npx supabase migration up --local  # upgrade an existing local DB without deleting bookings
 npm run db:reset      # local: drop, re-apply every migration, load seed data
 npm run db:types      # regenerate src/lib/supabase/database.types.ts after schema changes
 ```

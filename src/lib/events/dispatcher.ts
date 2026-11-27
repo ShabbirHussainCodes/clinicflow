@@ -21,6 +21,7 @@ export interface ClaimedEvent {
 export interface EventStore {
   enqueueReminders(leadHours: number): Promise<number>;
   claim(limit: number): Promise<ClaimedEvent[]>;
+  prepare(id: string): Promise<boolean>;
   complete(id: string): Promise<void>;
   fail(id: string, error: string, maxAttempts: number): Promise<void>;
   /** Deletes delivered events older than the retention period; returns how many were removed. */
@@ -36,6 +37,7 @@ export interface DispatchSummary {
   delivered: number;
   failed: number;
   purged: number;
+  skipped: number;
 }
 
 export async function dispatchBatch(options: {
@@ -60,7 +62,12 @@ export async function dispatchBatch(options: {
 
   let delivered = 0;
   let failed = 0;
+  let skipped = 0;
   for (const event of events) {
+    if (!(await store.prepare(event.id))) {
+      skipped += 1;
+      continue;
+    }
     let result: SendResult;
     try {
       result = await send(event);
@@ -80,7 +87,7 @@ export async function dispatchBatch(options: {
   // Delivered events contain patient contact details, so they are not kept forever.
   const purged = await store.purgeDelivered(retentionDays);
 
-  return { remindersQueued, claimed: events.length, delivered, failed, purged };
+  return { remindersQueued, claimed: events.length, delivered, failed, purged, skipped };
 }
 
 export function createWebhookSender(config: {

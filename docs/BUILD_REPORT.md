@@ -1,6 +1,30 @@
 # Build report
 
-Branch `claude/magical-mayer-mda3ec`. Everything below was built and verified in a cloud sandbox with a real local Supabase stack (Docker, PostgreSQL 17, Auth, PostgREST).
+## Local reliability fixes — 27 November 2026
+
+Branch: `fix/booking-reliability`, based on `824591f`. Work was implemented and tested in an isolated local checkout and Supabase project; no hosted service, email or n8n workflow was enabled.
+
+- Booking dates and slots recover from rejected server-action requests through the existing retry controls, including initial deep links. Late results cannot overwrite newer selections.
+- Calendar month controls retain one keyboard tab stop; PageUp/PageDown preserve the day when possible. Selected dates and times change colour immediately to avoid unreadable intermediate contrast.
+- Each rate-limit bucket expires using its own window. Confirmation lookups can no longer clear the longer booking limit.
+- A phone advisory lock precedes the doctor lock in `book_appointment`, making the per-phone cap hold across concurrent requests to different doctors.
+- Migration `20261127120000_booking_reliability.sql` gives stale reminders a non-retryable `discarded` status. Appointment changes invalidate queued reminders; claiming and pre-send checks also validate the current appointment. Discarded contact payloads follow the existing retention period. Lifecycle events stay intact.
+- Calendar downloads correctly escape semicolons. Only pending/confirmed appointments offer calendar downloads.
+- Confirmation headings and next steps reflect the actual status. Optional email no longer promises automatic delivery. Lost submission responses tell patients that the outcome is uncertain instead of falsely claiming that nothing was booked.
+- Admin rescheduling ignores stale date responses, allows retry, resets on reopening, and displays failed save feedback inside the dialog.
+
+Verification on the local isolated stack:
+
+- ESLint and TypeScript passed.
+- Unit suite: **133 passed**.
+- Database integration suite: **81 passed**, including cross-doctor concurrency and stale-reminder regressions.
+- Desktop/mobile browser suite: **51 passed**, including axe accessibility, booking persistence, admin permissions, schedule changes, automation signing/retries and responsive layouts.
+- Production build: **passed with Webpack** (`npm run build -- --webpack`). The earlier default Turbopack attempt hit the environment's worker/port sandbox restriction; no bundler configuration was changed.
+- After the final dialog-feedback and calendar-download adjustments: lint/typecheck/build passed again; **10 focused browser tests passed** and the **10 database privilege checks passed** again.
+
+Remaining limits: submission retries do not yet have idempotency keys; patients must check with the clinic after an uncertain result. External webhook delivery cannot be atomic with a database edit: a reminder already in flight cannot be recalled. Per-process rate limiting still requires a shared store for multiple app instances. The public open-status handling of clinic-wide `unavailable` blocks remains a follow-up review item. Fast navigation still produces occasional `destination stream closed early` server logs. No hosted deployment or physical iOS/Android device testing was performed.
+
+Historical baseline: branch `claude/magical-mayer-mda3ec`. Everything below was built and verified in a cloud sandbox with a real local Supabase stack (Docker, PostgreSQL 17, Auth, PostgREST).
 
 ## Completed
 

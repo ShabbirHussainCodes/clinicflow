@@ -1,5 +1,16 @@
 # Next steps (priority order)
 
+Reliability update (27 November 2026): the reviewed booking loading failures, calendar focus/contrast, mixed-window rate limit, concurrent phone cap, stale reminders, ICS escaping and status copy are repaired on `fix/booking-reliability`.
+
+Before client release, prioritize:
+
+- Add idempotent booking submission and recovery after a lost response; uncertain-outcome wording is now accurate but automatic recovery is still missing.
+- Verify and repair public open-status handling for clinic-wide `unavailable` blocks, as well as holidays.
+- Review dispatcher batch duration versus its claim lease and hosting timeout; preserve at-least-once consumer deduplication.
+- Complete a client branding/content pass: real approved photos, logo, accurate hours and services, and subtle motion that respects reduced-motion settings.
+
+The longer-term backlog follows:
+
 1. **Real photography and logo for each client** (portraits, clinic photo, map picture, logo) and a read-through of every sentence in `src/config/site.ts`. Without photographs the site is clean but cannot look like a specific clinic. See `docs/CUSTOMIZE.md`.
 2. **Edit the site from the staff area**: clinic details, doctors, services, the wording in `src/config/site.ts` (move it to a table) and photo upload through Supabase Storage, so a client never edits files or the database by hand.
 3. **Manual accessibility pass** (`docs/ACCESSIBILITY.md`) and a real-device check (iOS Safari, Android Chrome), including the new FAQ accordion, hours table and the pinned Call and Book bar.
@@ -15,4 +26,13 @@
 13. **Data lifecycle**: retention/anonymisation of old appointments; export.
 14. **Quality**: visual regression snapshots, load test of the slot RPCs, CI caching.
 
-Resume commands: `git checkout claude/magical-mayer-mda3ec && npm ci && npm run db:start && npm run env:local && npm run db:reset && npm run admin:create -- --email you@example.com --name "You" && npm run dev`.
+Resume locally (after checking out `fix/booking-reliability` in the main ClinicFlow folder):
+
+```sh
+cd /Users/shabbir/Projects/clinicflow
+npm run db:start
+npx supabase migration up --local
+npm run dev
+```
+
+Keep the existing `.env.local`; use `npm run env:local` only when the local connection changes. Do not run `db:reset` to upgrade an existing database. Testing instructions remain in `docs/TESTING.md`.

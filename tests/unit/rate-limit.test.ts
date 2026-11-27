@@ -24,6 +24,14 @@ describe("rateLimit", () => {
     expect(rateLimit("k", 2, 10_000, t0 + 10_001).allowed).toBe(true);
   });
 
+  it("does not expire an hourly bucket when a shorter-window request sweeps", () => {
+    const now = 1_000_000;
+    for (let i = 0; i < 8; i++) rateLimit("book:ip", 8, 3_600_000, now);
+    rateLimit("confirm:ip", 40, 600_000, now + 601_000);
+    expect(rateLimit("book:ip", 8, 3_600_000, now + 601_001).allowed).toBe(false);
+    expect(rateLimit("book:ip", 8, 3_600_000, now + 3_600_001).allowed).toBe(true);
+  });
+
   it("keeps keys independent", () => {
     const t0 = 9_000_000;
     rateLimit("a", 1, 10_000, t0);

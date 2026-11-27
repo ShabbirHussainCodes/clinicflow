@@ -112,3 +112,9 @@ A claim locks events for 120 s (a crashed dispatcher's events become claimable a
 30 s, 60 s, 120 s … capped at 1 h, up to 8 attempts, then becomes `dead`. Staff can retry failed/dead events from `/admin/events`.
 Only the HTTP status (never the response body) is stored as the error. Delivered events are deleted after `EVENT_RETENTION_DAYS` (default 30) because they contain contact details.
 Tested end to end in `e2e/automation.spec.ts` (auth, signature, backoff, same event id on retry, reminders).
+
+## Stale reminders
+
+Reminders are valid only while the appointment is active, in the future, has contact consent and still has the start time in the event payload. Cancellation, completion, no-show, rescheduling or revoked consent discard unsent reminders. The dispatcher also checks at claim time and immediately before each send. Discarded events are visible in the staff event list, cannot be retried and are purged after `EVENT_RETENTION_DAYS`; lifecycle history is not discarded. Dispatch summaries include `skipped` for events invalidated after claiming.
+
+A database change and an external HTTP request cannot share one transaction. A reminder already in flight when staff edit an appointment may still arrive. Consumers should deduplicate event IDs and reconcile cancellation/rescheduling events rather than treat reminders as the current source of truth.

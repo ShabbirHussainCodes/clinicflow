@@ -88,13 +88,13 @@ isOneToOne: false
                   ]
                 },"automation_events": {
                   Row: {
-                    "appointment_id": string | null,"attempts": number,"created_at": string,"dedupe_key": string | null,"delivered_at": string | null,"event_type": string,"id": string,"last_attempt_at": string | null,"last_error": string | null,"locked_until": string | null,"next_attempt_at": string,"payload": NonNullable<Json>,"status": string
+                    "appointment_id": string | null,"attempts": number,"created_at": string,"dedupe_key": string | null,"delivered_at": string | null,"discarded_at": string | null,"event_type": string,"id": string,"last_attempt_at": string | null,"last_error": string | null,"locked_until": string | null,"next_attempt_at": string,"payload": NonNullable<Json>,"status": string
                   }
                   Insert: {
-                    "appointment_id"?: string | null,"attempts"?: number,"created_at"?: string,"dedupe_key"?: string | null,"delivered_at"?: string | null,"event_type": string,"id"?: string,"last_attempt_at"?: string | null,"last_error"?: string | null,"locked_until"?: string | null,"next_attempt_at"?: string,"payload": NonNullable<Json>,"status"?: string
+                    "appointment_id"?: string | null,"attempts"?: number,"created_at"?: string,"dedupe_key"?: string | null,"delivered_at"?: string | null,"discarded_at"?: string | null,"event_type": string,"id"?: string,"last_attempt_at"?: string | null,"last_error"?: string | null,"locked_until"?: string | null,"next_attempt_at"?: string,"payload": NonNullable<Json>,"status"?: string
                   }
                   Update: {
-                    "appointment_id"?: string | null,"attempts"?: number,"created_at"?: string,"dedupe_key"?: string | null,"delivered_at"?: string | null,"event_type"?: string,"id"?: string,"last_attempt_at"?: string | null,"last_error"?: string | null,"locked_until"?: string | null,"next_attempt_at"?: string,"payload"?: NonNullable<Json>,"status"?: string
+                    "appointment_id"?: string | null,"attempts"?: number,"created_at"?: string,"dedupe_key"?: string | null,"delivered_at"?: string | null,"discarded_at"?: string | null,"event_type"?: string,"id"?: string,"last_attempt_at"?: string | null,"last_error"?: string | null,"locked_until"?: string | null,"next_attempt_at"?: string,"payload"?: NonNullable<Json>,"status"?: string
                   }
                   Relationships: [
                     {
@@ -296,6 +296,9 @@ isOneToOne: false
                            },
 "health_check":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"prepare_automation_event":
+{ Args: { "p_event_id": string }; Returns: boolean
                            },
 "purge_delivered_automation_events":
 { Args: { "p_older_than_days"?: number }; Returns: number

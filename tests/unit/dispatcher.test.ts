@@ -30,6 +30,7 @@ function fakeStore(events: ClaimedEvent[]) {
       return 2;
     },
     claim: async () => events,
+    prepare: async () => true,
     complete: async (id) => void calls.completed.push(id),
     purgeDelivered: async (days) => {
       calls.purges.push(days);
@@ -48,7 +49,14 @@ describe("dispatchBatch", () => {
       send: async () => ({ ok: true }),
       reminderLeadHours: 24,
     });
-    expect(summary).toEqual({ remindersQueued: 2, claimed: 2, delivered: 2, failed: 0, purged: 3 });
+    expect(summary).toEqual({
+      remindersQueued: 2,
+      claimed: 2,
+      delivered: 2,
+      failed: 0,
+      purged: 3,
+      skipped: 0,
+    });
     expect(calls.purges).toEqual([30]);
     expect(calls.completed).toEqual(["a", "b"]);
     expect(calls.leads).toEqual([24]);
@@ -77,6 +85,18 @@ describe("dispatchBatch", () => {
     expect(summary.failed).toBe(1);
     // The thrown message is replaced by a generic one so nothing sensitive is stored.
     expect(calls.failed[0]?.error).toBe("unexpected sender error");
+  });
+
+  it("does not send a reminder invalidated after the batch was claimed", async () => {
+    const reminder = { ...event("stale"), event_type: "appointment.reminder_due" };
+    const { store, calls } = fakeStore([reminder, event("live")]);
+    store.prepare = async (id) => id !== "stale";
+    const send = vi.fn(async () => ({ ok: true as const }));
+    const summary = await dispatchBatch({ store, send, reminderLeadHours: 24 });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ id: "live" }));
+    expect(calls.completed).toEqual(["live"]);
+    expect(summary).toMatchObject({ skipped: 1, delivered: 1, failed: 0 });
   });
 
   it("does nothing when the queue is empty", async () => {

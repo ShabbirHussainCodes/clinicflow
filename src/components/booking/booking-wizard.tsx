@@ -135,7 +135,10 @@ export function BookingWizard({
 
   async function fetchDates(nextDoctorId: string, nextServiceId: string) {
     const request = ++datesRequest.current;
-    const result = await loadAvailableDates({ doctorId: nextDoctorId, serviceId: nextServiceId });
+    const result = await loadAvailableDates({
+      doctorId: nextDoctorId,
+      serviceId: nextServiceId,
+    }).catch(() => ({ ok: false as const }));
     if (request !== datesRequest.current) return; // a newer request superseded this one
     if (result.ok) {
       setAvailability(new Map(result.dates.map((item) => [item.date, item.count])));
@@ -151,7 +154,7 @@ export function BookingWizard({
       doctorId: nextDoctorId,
       serviceId: nextServiceId,
       date: nextDate,
-    });
+    }).catch(() => ({ ok: false as const }));
     if (request !== slotsRequest.current) return;
     if (result.ok) {
       setSlots(result.slots);
@@ -174,8 +177,12 @@ export function BookingWizard({
 
     void (async () => {
       const [datesResult, slotsResult] = await Promise.all([
-        loadAvailableDates({ doctorId, serviceId }),
-        wantedDate ? loadSlots({ doctorId, serviceId, date: wantedDate }) : Promise.resolve(null),
+        loadAvailableDates({ doctorId, serviceId }).catch(() => ({ ok: false as const })),
+        wantedDate
+          ? loadSlots({ doctorId, serviceId, date: wantedDate }).catch(() => ({
+              ok: false as const,
+            }))
+          : Promise.resolve(null),
       ]);
 
       if (request === datesRequest.current) {
@@ -203,6 +210,10 @@ export function BookingWizard({
         }
       }
     })();
+    return () => {
+      datesRequest.current += 1;
+      slotsRequest.current += 1;
+    };
   }, [initial]);
 
   function resetAvailability() {
@@ -332,7 +343,7 @@ export function BookingWizard({
     } catch {
       setSubmitError({
         message:
-          "We couldn't reach the server. Nothing has been booked. Please check your connection and try again.",
+          "We lost the connection before receiving confirmation. Your booking may have been saved. Please call the clinic to check before making another booking.",
         code: "network",
       });
     } finally {
@@ -455,7 +466,7 @@ export function BookingWizard({
           {submitError ? (
             <Alert
               tone="danger"
-              title="Your booking was not completed"
+              title="Please check your booking"
               className="mt-6"
               live="assertive"
               data-testid="submit-error"

@@ -57,11 +57,28 @@ export default async function ConfirmationPage({
     .filter(Boolean)
     .join(", ");
 
-  const nextSteps = [
-    "The clinic will contact you on your mobile number to confirm. Your booking is held in the meantime.",
-    "Please arrive about 10 minutes early and carry any previous prescriptions or reports you have.",
-    `Need to change or cancel? Call ${clinic.phone} and quote your booking reference.`,
-  ];
+  const active = confirmation.status === "pending" || confirmation.status === "confirmed";
+  const titles = {
+    pending: "Your appointment is reserved",
+    confirmed: "Your appointment is confirmed",
+    cancelled: "This appointment was cancelled",
+    completed: "Your appointment is completed",
+    no_show: "This appointment was marked as missed",
+  };
+  const nextSteps = active
+    ? [
+        ...(confirmation.status === "pending"
+          ? [
+              "The clinic will contact you on your mobile number to confirm. Your booking is held in the meantime.",
+            ]
+          : []),
+        "Please arrive about 10 minutes early and carry any previous prescriptions or reports you have.",
+        `Need to change or cancel? Call ${clinic.phone} and quote your booking reference.`,
+      ]
+    : [
+        `For questions about this appointment, call ${clinic.phone} and quote your booking reference.`,
+        "If you need another visit, please make a new booking.",
+      ];
 
   return (
     <div className="container-page max-w-4xl py-10 sm:py-14">
@@ -76,7 +93,7 @@ export default async function ConfirmationPage({
           )}
         </span>
         <h1 className="mt-5 text-4xl sm:text-5xl" data-testid="confirmation-heading">
-          {cancelled ? "This appointment was cancelled" : "Your appointment is booked"}
+          {titles[confirmation.status]}
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-lg text-ink-700">
           {cancelled
@@ -163,7 +180,7 @@ export default async function ConfirmationPage({
             </div>
           </dl>
 
-          {!cancelled ? (
+          {active ? (
             <div className="no-print mt-6 flex flex-wrap gap-3">
               <ButtonLink
                 href={`/book/confirmation/${confirmation.reference}/calendar`}
@@ -183,7 +200,7 @@ export default async function ConfirmationPage({
             className="rounded-lg border border-sand-200 bg-surface p-6 shadow-card"
           >
             <h2 id="where-heading" className="font-sans text-xl font-semibold tracking-normal">
-              Where to go
+              Clinic address
             </h2>
             <address className="mt-3 space-y-3 text-[0.9375rem] not-italic">
               <p className="flex gap-2.5">

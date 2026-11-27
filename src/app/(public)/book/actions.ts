@@ -139,7 +139,7 @@ export async function submitBooking(input: unknown): Promise<SubmitBookingResult
       ok: false,
       code: "server",
       message:
-        "We couldn't complete your booking right now. Nothing has been booked. Please try again in a moment, or call the clinic.",
+        "We couldn't verify the booking result. Your booking may have been saved. Please call the clinic to check before making another booking.",
     };
   }
 

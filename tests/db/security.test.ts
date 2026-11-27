@@ -36,6 +36,7 @@ describe.skipIf(!available)("privilege audit", () => {
     "enqueue_due_reminders",
     "fail_automation_event",
     "purge_delivered_automation_events",
+    "prepare_automation_event",
   ];
 
   async function executable(role: string, schema = "public"): Promise<string[]> {

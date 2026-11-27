@@ -89,6 +89,19 @@ export function Calendar({
     setViewKey(monthKey(clamped));
   }
 
+  function dateInMonth(key: string) {
+    const lastDay = addDays(firstOfMonth(shiftMonth(key, 1)), -1);
+    const day = Math.min(Number(focusDate.slice(8)), Number(lastDay.slice(8)));
+    return `${key}-${String(day).padStart(2, "0")}`;
+  }
+
+  function changeMonth(delta: number) {
+    const key = shiftMonth(viewKey, delta);
+    const next = dateInMonth(key);
+    setFocusDate(next < today ? today : next > lastDate ? lastDate : next);
+    setViewKey(key);
+  }
+
   function onKeyDown(event: KeyboardEvent<HTMLTableElement>) {
     const keys: Record<string, () => string> = {
       ArrowLeft: () => addDays(focusDate, -1),
@@ -97,16 +110,8 @@ export function Calendar({
       ArrowDown: () => addDays(focusDate, 7),
       Home: () => addDays(focusDate, -((weekdayOf(focusDate) + 6) % 7)),
       End: () => addDays(focusDate, 6 - ((weekdayOf(focusDate) + 6) % 7)),
-      PageUp: () =>
-        addDays(
-          firstOfMonth(shiftMonth(monthKey(focusDate), -1)),
-          Math.min(Number(focusDate.slice(8)) - 1, 27),
-        ),
-      PageDown: () =>
-        addDays(
-          firstOfMonth(shiftMonth(monthKey(focusDate), 1)),
-          Math.min(Number(focusDate.slice(8)) - 1, 27),
-        ),
+      PageUp: () => dateInMonth(shiftMonth(viewKey, -1)),
+      PageDown: () => dateInMonth(shiftMonth(viewKey, 1)),
     };
     const handler = keys[event.key];
     if (!handler) return;
@@ -122,7 +127,7 @@ export function Calendar({
       <div className="mb-3 flex items-center justify-between">
         <button
           type="button"
-          onClick={() => setViewKey(shiftMonth(viewKey, -1))}
+          onClick={() => changeMonth(-1)}
           disabled={viewKey <= firstKey}
           aria-label="Previous month"
           className="flex size-10 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-sand-100 disabled:opacity-35 disabled:hover:bg-transparent"
@@ -134,7 +139,7 @@ export function Calendar({
         </h3>
         <button
           type="button"
-          onClick={() => setViewKey(shiftMonth(viewKey, 1))}
+          onClick={() => changeMonth(1)}
           disabled={viewKey >= lastKey}
           aria-label="Next month"
           className="flex size-10 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-sand-100 disabled:opacity-35 disabled:hover:bg-transparent"
@@ -200,7 +205,7 @@ export function Calendar({
                         if (available) onSelect(date);
                       }}
                       className={cn(
-                        "relative mx-auto flex size-10 items-center justify-center rounded-full text-[0.9375rem] font-medium transition-colors sm:size-11",
+                        "relative mx-auto flex size-10 items-center justify-center rounded-full text-[0.9375rem] font-medium sm:size-11",
                         available && !isSelected && "bg-brand-50 text-brand-800 hover:bg-brand-100",
                         available && isSelected && "bg-brand-700 text-white shadow-sm",
                         !available && "cursor-default text-ink-500",
