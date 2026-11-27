@@ -1,5 +1,7 @@
 # ClinicFlow
 
+> **Current development direction:** flexible business website foundation, independent client deployments and optional business modules; current healthcare booking is the first implemented profile. Begin with [the architecture and Claude Code handoff](docs/START_HERE.md). The owner reviews and commits changes in VS Code; planned features are labeled explicitly.
+
 A professional clinic website and appointment management application. Patients discover the clinic,
 pick a service, a doctor and a genuinely free time slot, and receive a booking reference in about a
 minute. Clinic staff get a calm dashboard for today's appointments, status changes, doctor schedules

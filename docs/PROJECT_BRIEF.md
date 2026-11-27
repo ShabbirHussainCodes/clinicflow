@@ -1,5 +1,7 @@
 # ClinicFlow Product Brief
 
+Historical baseline. The owner’s 27 November 2026 direction is recorded in [START_HERE.md](START_HERE.md): independent client deployments, architecture/design handoff, and owner-controlled commits/publication. Use the new package for planned implementation order; the original product requirements below remain useful context.
+
 ## Product goal
 
 ClinicFlow is a professional clinic website and appointment management application built as a portfolio project and a reusable demonstration for real clinic owners.
@@ -374,8 +376,8 @@ The project is complete only when:
 - No credentials or real personal information are committed.
 - The application has been reviewed as a patient, clinic owner, designer, developer and security reviewer.
 - Meaningful issues discovered during review have been fixed.
-- Completed work is committed and pushed to a separate branch.
-- A pull request is created for the repository owner.
+- Completed work is prepared on a separate branch with a clear diff, validation evidence and suggested commit message.
+- The owner reviews and commits in VS Code; push, pull-request creation and deployment require an explicit owner instruction.
 
 ## Deployment portability
 

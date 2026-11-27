@@ -1,6 +1,6 @@
 # ClinicFlow Development Instructions
 
-Read `docs/PROJECT_BRIEF.md` completely before planning or changing code. It is the authoritative product specification.
+Read `docs/START_HERE.md` and its linked architecture/design package before implementation. Read `docs/PROJECT_BRIEF.md` for the original baseline; the current owner direction is the flexible business foundation, independent-client deployments and staged handoff described in START_HERE. Distinguish existing features from planned work.
 
 ## Working approach
 
@@ -9,9 +9,9 @@ Read `docs/PROJECT_BRIEF.md` completely before planning or changing code. It is 
 - Make sensible decisions when the brief leaves a small detail open.
 - Prioritize reliability, usability and visual quality over adding excessive features.
 - Use a separate feature branch.
-- Commit and push completed work to that branch.
-- Create a pull request for review.
-- Never merge the pull request into `main`; the repository owner will merge it.
+- The owner reviews and commits in VS Code. Leave completed changes uncommitted and provide a suggested commit message.
+- Do not commit, push, create a pull request, merge or deploy unless the owner explicitly requests that action.
+- Implement one agreed phase from `docs/IMPLEMENTATION_PLAN.md` at a time.
 - Never commit credentials, tokens, `.env` files or real patient information.
 - Keep the project compatible with free tiers and local development.
 - Run linting, type checks, meaningful tests and a production build before completion.
@@ -40,7 +40,7 @@ Before ending every substantial work session:
 - Document new environment variables in `.env.example`.
 - Keep all database changes inside versioned Supabase migrations.
 - Update seed data when the schema changes.
-- Commit and push all completed work to the active feature branch.
+- Provide the exact changed-file scope and a suggested commit message for the owner; do not automatically publish work.
 - State the exact commands needed to resume development.
 
 Never depend on undocumented chat context.

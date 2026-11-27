@@ -1,5 +1,13 @@
 # Build report
 
+## Architecture and implementation handoff — 27 November 2026
+
+At the owner's request, work switched from application implementation to documentation. Added START_HERE, PRODUCT_BLUEPRINT, CLIENT_CONFIGURATION, EXPERIENCE_DESIGN, IMPLEMENTATION_PLAN, CLIENT_INTAKE_AND_LAUNCH and CLAUDE_CODE_HANDOFF. These define a reusable starter, independent client environments, data/content ownership, safe provisioning, booking recovery, page/motion design, acceptance tests and Ahmedabad intake/launch gates.
+
+No additional application code was implemented in this documentation phase. The reliability code below already existed in local commit `b0bf2b8`. Its migration was applied to the original local ClinicFlow database without resetting it; the live local calendar was checked after the branch switch. The isolated test database was stopped, and the owner's localhost server was left running.
+
+Repository guidance now reflects owner-controlled commits from VS Code instead of automatic push/PR instructions. Proposed scripts/features are explicitly marked as planned. These documentation changes are left uncommitted for owner review. See the handoff for the next implementation task: Phase 0 then Phase 1A.
+
 ## Local reliability fixes — 27 November 2026
 
 Branch: `fix/booking-reliability`, based on `824591f`. Work was implemented and tested in an isolated local checkout and Supabase project; no hosted service, email or n8n workflow was enabled.
@@ -89,3 +97,7 @@ insufficient contrast on a few text colours; invalid `<dl>` markup; test-induced
 - Placeholder phone numbers are fictional but follow real-looking formats.
 - No patient self-service, no CAPTCHA, no MFA, in-memory rate limiting (see `docs/SECURITY.md`).
 - Dev-only `npm audit` findings (5, lint toolchain) remain.
+
+## Scope clarification — flexible business foundation
+
+The owner clarified that Ahmedabad was an example, not a selected client. Updated the architecture, configuration, design, implementation plan, intake and Claude handoff to support a reusable website core with business profiles and explicit workflow modules. Added BUSINESS_ADAPTATION with dependency validation, disabled-feature behavior and incremental extraction from the existing healthcare implementation. No application code changed; other business modules remain planned. Documentation remains uncommitted for owner review.

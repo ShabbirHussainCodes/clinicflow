@@ -1,5 +1,7 @@
 # Next steps (priority order)
 
+**Current owner direction:** architecture/design is documented in [START_HERE.md](START_HERE.md). Claude Code should implement the phased plan in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), starting with Phase 0 then Phase 1A. The owner reviews and commits in VS Code. The longer backlog below is context, not permission to implement every feature at once.
+
 Reliability update (27 November 2026): the reviewed booking loading failures, calendar focus/contrast, mixed-window rate limit, concurrent phone cap, stale reminders, ICS escaping and status copy are repaired on `fix/booking-reliability`.
 
 Before client release, prioritize:

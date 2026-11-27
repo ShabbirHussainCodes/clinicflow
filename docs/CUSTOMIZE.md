@@ -1,5 +1,7 @@
 # Make it your client's
 
+This is the current manual customization workflow. For the proposed validated client package and safe fresh-project setup, read [CLIENT_CONFIGURATION.md](CLIENT_CONFIGURATION.md). New clients start from the clean starter, never from a previous client's customized project or database.
+
 The demo clinic ("Sanjeevani Family Clinic") is only data and text. To turn the site into a real clinic's site you change four things: **data**, **words**, **pictures** and **colours**. No component code needs to change.
 
 | What                                                                            | Where                                         | How                                                               |

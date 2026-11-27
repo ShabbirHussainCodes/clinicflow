@@ -1,5 +1,7 @@
 # Architecture
 
+This document maps the current implementation. For the proposed reusable starter, client isolation and future recovery flow, read [PRODUCT_BLUEPRINT.md](PRODUCT_BLUEPRINT.md).
+
 ## Shape of the system
 
 ```
@@ -16,7 +18,7 @@ Browser ──(HTML, RSC, Server Actions)──▶ Next.js App Router (Node)
 ```
 
 The browser never talks to Supabase and never receives a key, so there are no `NEXT_PUBLIC_` variables, the
-CSP says `connect-src 'self'`, and configuration is read at runtime (no rebuild to change it).
+CSP says `connect-src 'self'`, and environment configuration is read on the server. Editorial files, media and CSS changes still require a deployment for a hosted site.
 
 ## Code map
 
@@ -44,9 +46,9 @@ to whole slots. The public listing (`get_available_slots`/`get_available_dates`)
 (`book_appointment`) and admin rescheduling all call it, so they cannot disagree.
 
 Double-booking defence in depth: (1) the UI only shows free slots; (2) `book_appointment` re-runs the same rules inside
-a transaction holding a per-doctor advisory lock; (3) the `appointments_no_double_booking` **exclusion constraint** rejects
+a transaction holding a per-phone lock followed by a per-doctor lock; (3) the `appointments_no_double_booking` **exclusion constraint** rejects
 any overlapping pending/confirmed rows even if everything above were bypassed. Direct concurrent inserts lose with SQLSTATE
-`23P01` or `40P01` (deadlock victim); the function never deadlocks because it serialises first.
+`23P01` or `40P01` (deadlock victim); the booking function serializes the common competing booking paths with a consistent lock order; changes to locking must be covered by concurrency tests.
 
 ## Time
 
@@ -77,5 +79,4 @@ name/message/code. Patient names, numbers and e-mail addresses are never logged;
 
 ## Error handling
 
-Public pages degrade to `error.tsx`/`not-found.tsx` with a call-the-clinic message; Server Actions return typed results
-(never throw to the user); RPC results are validated with Zod, and unknown shapes are logged and surfaced as a generic error.
+Public pages degrade to `error.tsx`/`not-found.tsx` with a call-the-clinic message. Server Actions return typed domain results, but transport/infrastructure failures can still reject; booking and rescheduling clients handle those failures. RPC results are validated with Zod. An uncertain mutation response must not be described as proof that nothing was saved.
