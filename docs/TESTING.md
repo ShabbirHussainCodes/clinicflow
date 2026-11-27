@@ -35,6 +35,12 @@ Mobile (Pixel 7): no horizontal scroll, menus, the pinned Call and Book bar, tou
 The browser and database tests expect the demo seed data (see `docs/CUSTOMIZE.md`). The checks on the public site read the clinic's name from the database and do not depend on the wording in `src/config/site.ts`.
 Test admins are created with random passwords per run (`.e2e-state.json`, git-ignored); no credential is committed.
 
+## Clinic setup and layout variants
+
+- Unit (`tests/unit/clinic-setup.test.ts`): the fictional example in `fixtures/clinic-setup/` is valid; errors name file and field; HTML, unknown time zones, missing files, unknown services, overlapping hours and doctors without hours are refused; the release check flags the starter's demo wording.
+- Database (`tests/db/clinic-init.test.ts`): creates a scratch database `clinicflow_init_test` in the local Postgres container (the demo database is never touched), refuses an unmigrated target, applies every migration, runs `clinic:plan` (no writes, no secret printed), refuses a mismatched `--expect`, rolls back a failure part way, initialises through the command (the booking engine then offers dates), refuses a second run and requires `--confirm-production`. The scratch database is dropped afterwards.
+- Browser (`e2e/layout-variants.spec.ts`): temporarily reduces the demo to one doctor and lengthens the clinic name, checks the layouts at 320–1440 px, then restores the data.
+
 ## Known gaps
 
 Automated axe finds only part of the issues; do the manual pass in `docs/ACCESSIBILITY.md`. No visual-regression tests. No load tests. Real devices (iOS Safari) were not tested.

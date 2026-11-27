@@ -82,10 +82,39 @@ Fonts: replace the two `.woff2` files in `src/assets/fonts` and the two `localFo
 
 Replace `src/app/icon.svg` with the clinic's mark (a square SVG).
 
-## 6. Before the site goes live
+## 6. Setting up a real clinic (new database)
+
+Use this for the client's own, **empty** Supabase project after the migrations are applied (`npx supabase db push`). It loads the clinic, services, doctors and initial schedule in one go and refuses a database that already holds a clinic.
+
+1. Copy the example folder and fill in the real details (everything in it is fictional):
+
+   ```bash
+   cp -R fixtures/clinic-setup clinic-setup
+   ```
+
+   Files: `clinic.json` (name, phone, address, time zone, booking rules), `services.json`, `doctors.json` (each doctor lists the service slugs they offer), `schedule.json` (weekly hours per doctor slug, breaks, holidays). Do not put patient data here.
+
+2. Put the database connection string in an environment variable for this one command (never on the command line; it is not printed), then preview:
+
+   ```bash
+   CLINIC_DATABASE_URL='<connection string>' npm run clinic:plan -- --dir clinic-setup --expect <host:port/database>
+   ```
+
+   `--expect` must match the host, port and database in the connection string, so the command cannot run against the wrong database. The plan shows what would be created and writes nothing.
+
+3. Initialise (one transaction; a failure leaves nothing behind; production also needs `--confirm-production`):
+
+   ```bash
+   CLINIC_DATABASE_URL='<connection string>' npm run clinic:init -- --dir clinic-setup --expect <host:port/database> --environment production --confirm-production
+   ```
+
+4. Create the staff logins with `npm run admin:create` (separate step). After launch, staff change hours in **Admin, Schedule**; running `clinic:init` again is refused.
+
+## 7. Before the site goes live
 
 - [ ] Real clinic, doctors and services entered; weekly hours set in Admin, Schedule
 - [ ] `src/config/site.ts` has no sample text; the registration number is real
+- [ ] `npm run clinic:check-release -- --dir clinic-setup` reports no demo or placeholder text
 - [ ] Photographs and logo added with permission
 - [ ] Privacy notice reviewed by a lawyer
 - [ ] `SHOW_DEMO_NOTICE=false` and `SITE_URL` set to the real address on the host

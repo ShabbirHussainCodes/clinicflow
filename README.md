@@ -156,6 +156,19 @@ npm run db:types      # regenerate src/lib/supabase/database.types.ts after sche
 Hosted projects: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) (`supabase link`, `supabase db push`).
 Schema reference and design decisions: [docs/DATABASE.md](docs/DATABASE.md).
 
+## Handing over to a real clinic
+
+The site is built for clinics. For a client, copy this repository into a separate repo, change the
+clinic's data and wording (see [docs/CUSTOMIZE.md](docs/CUSTOMIZE.md)) and use these helpers:
+
+```bash
+npm run clinic:check-release -- --dir clinic-setup   # lists demo or placeholder text left behind
+npm run clinic:plan -- --dir clinic-setup --expect <host:port/db>   # preview, no writes
+npm run clinic:init -- --dir clinic-setup --expect <host:port/db> --environment production --confirm-production
+```
+
+`fixtures/clinic-setup/` is a fictional one-doctor example of the setup files.
+
 ## Tests and quality gates
 
 ```bash

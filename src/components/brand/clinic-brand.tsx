@@ -36,7 +36,7 @@ export function ClinicBrand({
   const { primary, descriptor } = splitClinicName(name);
   const light = tone === "light";
   return (
-    <span className={cn("inline-flex items-center gap-3", className)}>
+    <span className={cn("inline-flex max-w-full items-center gap-3", className)}>
       <span
         aria-hidden="true"
         className={cn(

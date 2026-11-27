@@ -2,14 +2,13 @@
 
 **Current owner direction:** architecture/design is documented in [START_HERE.md](START_HERE.md); implement [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) one phase at a time on `main`. The owner reviews and commits in VS Code and handles all git actions.
 
-Status (27 November 2026): Phase 0 and Phase 1 (1A lost-response recovery, 1B opening status, 1C bounded dispatch) are implemented and verified locally, uncommitted for review. See BUILD_REPORT.
+Status (27 November 2026): Phase 1 committed (`1d3198f`). Clinic setup tools and layout fixes are uncommitted for review. **Scope is clinic only** (owner decision): no generic business profiles or non-medical variants.
 
 Next, in order:
 
-1. **Owner:** review and commit Phase 1; apply the three new migrations to any hosted Supabase project **before** deploying this code (the public site now calls `get_public_closures`).
-2. **Phase 2:** core/profile/module separation and validated client configuration (`client/` package, `CLIENT_DIR`, `client:validate|plan|init|check-release`), with a fictional one-doctor clinic fixture and a fictional contact-only accounting/tax consultancy fixture that runs without Supabase. Agreed choices: test `client:init` against a scratch database `clinicflow_init_test` created and dropped inside the local Postgres container (never the demo DB).
-3. **Phase 3:** visual refinement per EXPERIENCE_DESIGN (remove the summed "combined experience" fact, one-doctor/no-photo/long-name variants, restrained hero motion with reduced-motion support, 320–1440 px review).
-4. Complete a client branding/content pass only after a real client intake.
+1. **Owner:** review and commit the clinic setup tools and layout fixes (no database migration in this change).
+2. **When a real clinic signs:** separate repository; fill `clinic-setup/` from the example and `src/config/site.ts`; apply migrations to the client's own Supabase project; `clinic:plan`, `clinic:init`, `admin:create`; `clinic:check-release` must be clean; `SHOW_DEMO_NOTICE=false`.
+3. Real photographs and logo, physical Android/iPhone review, and a privacy notice reviewed for that clinic.
 
 The longer-term backlog follows:
 

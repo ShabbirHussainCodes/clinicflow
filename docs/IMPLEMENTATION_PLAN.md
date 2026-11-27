@@ -55,6 +55,8 @@ Phase gate: relevant unit/DB/browser regressions, authorization checks, typechec
 
 ## Phase 2 — separate the reusable core and make client setup repeatable
 
+Status (27 November 2026): **reduced by owner decision to clinic-only.** Implemented: clinic setup files with validation, `clinic:check-release`, `clinic:plan`, `clinic:init` (scratch-database tested). Not built, by decision: business profiles, the non-medical fixture, module guards and the runtime client package.
+
 Depends on a stable baseline; do not combine this with a large visual rewrite.
 
 First implement the core/profile/module boundary in BUSINESS_ADAPTATION, then the package/schema/command contract in CLIENT_CONFIGURATION. Keep existing healthcare functions behind their module boundary; do not rename medical database tables to generic names as a shortcut. Add the smallest necessary configuration adapter and provisioning scripts; preserve current component APIs where practical.
@@ -72,6 +74,8 @@ Tasks:
 Phase gate: fresh projects render from both healthcare and non-medical fixture profiles without editing shared presentation components. Required-module validation rejects unsupported/incomplete combinations; disabled workflows have no active route/action/nav entry. Test the healthcare importer separately from the database-free informational profile. Re-running initialization refuses to overwrite existing clinic data. Failed setup leaves no partial records. All tests use fictional data and a clearly isolated DB.
 
 ## Phase 3 — refine the reusable visual experience
+
+Status (27 November 2026): first pass implemented (no summed-experience fact, doctor grid sized to the team, long clinic names truncate instead of overflowing, no demo-specific service link, 220 ms motion under motion-safe).
 
 Use EXPERIENCE_DESIGN as the specification; keep the existing brand components and semantic tokens unless there is a concrete gap.
 

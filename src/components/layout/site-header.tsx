@@ -49,7 +49,7 @@ export function SiteHeader({
   return (
     <header className="sticky top-0 z-40 border-b border-sand-200 bg-paper/95 backdrop-blur-sm supports-[backdrop-filter]:bg-paper/90">
       <div className="container-page flex h-16 items-center justify-between gap-6 sm:h-[4.5rem]">
-        <Link href="/" className="rounded-sm" aria-label={`${clinicName}, home page`}>
+        <Link href="/" className="min-w-0 rounded-sm" aria-label={`${clinicName}, home page`}>
           {brand}
         </Link>
 

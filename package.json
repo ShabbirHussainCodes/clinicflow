@@ -24,6 +24,9 @@
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts && prettier --write src/lib/supabase/database.types.ts",
     "env:local": "tsx scripts/write-local-env.ts",
     "admin:create": "tsx scripts/create-admin.ts",
+    "clinic:check-release": "tsx scripts/clinic.ts check-release",
+    "clinic:plan": "tsx scripts/clinic.ts plan",
+    "clinic:init": "tsx scripts/clinic.ts init",
     "screenshots": "tsx scripts/capture-screenshots.ts",
     "webhook:receiver": "tsx scripts/webhook-receiver.ts"
   },

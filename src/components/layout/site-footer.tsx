@@ -16,7 +16,7 @@ export function SiteFooter({ clinic, status }: { clinic: Clinic; status: OpenSta
 
   return (
     <footer className="bg-brand-900 pb-20 text-brand-100 lg:pb-0">
-      <div className="container-page grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1.3fr]">
+      <div className="container-page grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1.3fr] [&>*]:min-w-0">
         <div className="max-w-sm space-y-5">
           <ClinicBrand name={clinic.name} tone="light" />
           {clinic.description ? (

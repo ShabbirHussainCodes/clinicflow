@@ -8,7 +8,11 @@ export function FactsRow({ facts }: { facts: Fact[] }) {
   return (
     <ul
       aria-label="The clinic at a glance"
-      className="container-page grid grid-cols-2 gap-x-6 gap-y-8 py-9 lg:grid-cols-4 lg:gap-0"
+      className={
+        facts.length === 3
+          ? "container-page grid grid-cols-2 gap-x-6 gap-y-8 py-9 sm:grid-cols-3 lg:gap-0"
+          : "container-page grid grid-cols-2 gap-x-6 gap-y-8 py-9 lg:grid-cols-4 lg:gap-0"
+      }
     >
       {facts.map((fact) => (
         <li

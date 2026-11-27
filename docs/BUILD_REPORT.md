@@ -1,5 +1,18 @@
 # Build report
 
+## Clinic setup tools and layout fixes (Phases 2–3, clinic only) — 27 November 2026
+
+Branch `main`, base `1d3198f`. Uncommitted for owner review. **Owner decision:** clinic only. A first, larger implementation (generic business profiles, a fictional non-medical business, module guards, runtime client package) was discarded before commit; the owner restored the tree with `git restore .` and removed those files. What remains:
+
+- `fixtures/clinic-setup/`: fictional one-doctor example of the setup files (`clinic.json`, `services.json`, `doctors.json`, `schedule.json`).
+- `src/lib/clinic-setup/` (schema, validation with file/field errors, transactional import) and `scripts/clinic.ts`: `npm run clinic:check-release`, `clinic:plan`, `clinic:init` (see CUSTOMIZE section 6).
+- Layout fixes: no "years of combined experience" fact (facts row sized to three items), doctor grid sized to the team on home and doctors pages, long clinic names truncate in header/footer instead of widening the page at 320 px, the services page no longer links to the demo-only `general-consultation` slug (it offers a call instead), hero entrance 220 ms / 8 px under `motion-safe`.
+- Bug fixed during testing: initialisation locked `clinics` before checking migrations, so an unmigrated database gave a raw SQL error instead of "not migrated".
+
+**Verification (actual runs):** lint passed; typecheck passed; build passed without warnings; unit **154 passed**; database **106 passed** (8 new, scratch database created and dropped); browser **57 passed** (2 new layout-variant tests; demo data restored and confirmed afterwards).
+
+**Limits:** `clinic:check-release` does not scan live database rows; no real photography, physical devices or hosted deployment; `format:check` still warns on files that were already unformatted in the committed baseline.
+
 ## Phase 0 + Phase 1 (release-critical reliability) — 27 November 2026
 
 Branch `main` (owner works on `main` only). Base: `cec1896` (docs package) on top of `b0bf2b8` (earlier reliability fixes, verified present and not repeated). All changes are uncommitted for owner review. Only the local Docker Supabase stack (`clinicflow`, 127.0.0.1:54322) with fictional demo/test data was used; the three new migrations were applied with `npx supabase migration up --local` (no reset). No hosted service, real message or credential was touched.

@@ -13,7 +13,9 @@ import { ServicesList } from "@/components/public/services-list";
 import { Testimonials } from "@/components/public/testimonials";
 import { SectionHeading } from "@/components/ui/card";
 import { siteContent } from "@/config/site";
+import { cn } from "@/lib/cn";
 import { getCatalog } from "@/lib/data/catalog";
+import { doctorGridClass } from "@/lib/doctor-grid";
 import { getNextAvailability } from "@/lib/data/next-slots";
 import { nowMs } from "@/lib/datetime";
 import { clinicPhoto } from "@/lib/public-images";
@@ -30,14 +32,16 @@ export default async function HomePage() {
   const text = (value: string) => fillText(value, clinic);
   const phoneHref = telHref(clinic.phone);
 
-  const combinedYears = doctors.reduce((total, doctor) => total + doctor.experience_years, 0);
+  // Only counts from the clinic's own records; summed experience would be a misleading number.
   const facts = [
     {
       value: String(doctors.length),
       label: doctors.length === 1 ? "Doctor in the clinic" : "Doctors in the clinic",
     },
-    { value: String(combinedYears), label: "Years of combined experience" },
-    { value: String(services.length), label: "Services you can book online" },
+    {
+      value: String(services.length),
+      label: services.length === 1 ? "Service you can book online" : "Services you can book online",
+    },
     { value: String(openDaysPerWeek), label: "Days open every week" },
   ];
 
@@ -94,10 +98,11 @@ export default async function HomePage() {
               description="Qualifications, languages and weekly timings. Choose any doctor to book with them."
             />
             <Link href="/doctors" className={textLink}>
-              Full profiles <ArrowRight className="size-4" aria-hidden="true" />
+              {doctors.length === 1 ? "Full profile" : "Full profiles"}{" "}
+              <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
-          <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div className={cn("mt-12 grid gap-x-6 gap-y-12", doctorGridClass(doctors.length))}>
             {doctors.map((doctor) => (
               <DoctorCard
                 key={doctor.id}

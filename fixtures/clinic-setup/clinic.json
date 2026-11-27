@@ -1,0 +1,18 @@
+{
+  "name": "Little Steps Children's Clinic",
+  "tagline": "Calm, unhurried care for children",
+  "description": "A one-doctor children's clinic. Fictional demo clinic.",
+  "phone": "+91 90000 00420",
+  "email": "hello@littlesteps-clinic.example",
+  "address": {
+    "line1": "2 Banyan Court, Station Road",
+    "line2": "Green Park",
+    "city": "Rivernagar",
+    "state": "Maharashtra",
+    "postalCode": "400998"
+  },
+  "timezone": "Asia/Kolkata",
+  "bookingWindowDays": 21,
+  "minNoticeMinutes": 120,
+  "maxActiveBookingsPerPhone": 2
+}

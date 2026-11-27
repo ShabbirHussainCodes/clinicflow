@@ -1,0 +1,16 @@
+[
+  {
+    "slug": "child-consultation",
+    "name": "Child Consultation",
+    "description": "Fever, cough, rashes and everyday illness in children.",
+    "durationMinutes": 20,
+    "icon": "stethoscope"
+  },
+  {
+    "slug": "vaccination",
+    "name": "Vaccination",
+    "description": "Routine childhood vaccinations following the recommended schedule.",
+    "durationMinutes": 15,
+    "icon": "syringe"
+  }
+]

@@ -1,0 +1,42 @@
+{
+  "weekly": {
+    "dr-asha-kulkarni": {
+      "monday": [
+        ["09:30", "13:00"],
+        ["17:00", "19:30"]
+      ],
+      "tuesday": [
+        ["09:30", "13:00"],
+        ["17:00", "19:30"]
+      ],
+      "wednesday": [["09:30", "13:00"]],
+      "thursday": [
+        ["09:30", "13:00"],
+        ["17:00", "19:30"]
+      ],
+      "friday": [
+        ["09:30", "13:00"],
+        ["17:00", "19:30"]
+      ],
+      "saturday": [["09:30", "13:00"]],
+      "sunday": []
+    }
+  },
+  "breaks": [
+    {
+      "doctor": "dr-asha-kulkarni",
+      "weekday": null,
+      "time": ["11:00", "11:20"],
+      "label": "Tea break"
+    }
+  ],
+  "closures": [
+    {
+      "doctor": null,
+      "startDate": "2027-01-26",
+      "endDate": "2027-01-26",
+      "kind": "holiday",
+      "reason": "Republic Day"
+    }
+  ]
+}

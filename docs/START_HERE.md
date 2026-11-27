@@ -2,6 +2,8 @@
 
 Owner direction recorded 27 November 2026. This package is a design and implementation handoff, not a claim that every proposed feature already exists.
 
+> **Owner decision, 27 November 2026 (supersedes the multi-business parts below and BUSINESS_ADAPTATION.md):** the product is a **clinic** website and appointment system only. A real client (clinic or hospital outpatient practice) gets a separate repository with the name and real data changed. Do not build generic business profiles, non-medical variants or "planned module" scaffolding.
+
 ## The product we are building
 
 Maintain one clean, reusable **business website foundation**, developed from ClinicFlow. For every client, create a fresh project from a known starter release, select the business profile and required modules, then customize the content, design and workflows. Each project has its own domain/deployment and, when backend features are needed, its own database and credentials. Never use one client's completed project as the starting point for another client.

@@ -1,0 +1,14 @@
+[
+  {
+    "slug": "dr-asha-kulkarni",
+    "fullName": "Dr. Asha Kulkarni",
+    "qualification": "MBBS, MD (Paediatrics)",
+    "specialization": "Paediatrician",
+    "experienceYears": 9,
+    "bio": "Fictional doctor for the one-doctor fixture.",
+    "languages": ["English", "Hindi", "Marathi"],
+    "slotMinutes": 20,
+    "services": ["child-consultation", "vaccination"],
+    "active": true
+  }
+]

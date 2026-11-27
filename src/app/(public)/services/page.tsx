@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/public/page-header";
 import { ServicesList } from "@/components/public/services-list";
-import { ButtonLink } from "@/components/ui/button";
+import { Phone } from "lucide-react";
+
+import { buttonClasses } from "@/components/ui/button";
 import { getCatalog } from "@/lib/data/catalog";
+import { telHref } from "@/lib/site-text";
 
 export const dynamic = "force-dynamic";
 
@@ -37,12 +40,16 @@ export default async function ServicesPage() {
               Not sure which service to choose?
             </h2>
             <p className="mt-1 text-ink-700">
-              Choose General Consultation and the doctor will guide you from there.
+              Call the clinic and the team will help you pick the right visit.
             </p>
           </div>
-          <ButtonLink href="/book?service=general-consultation">
-            Book a general consultation
-          </ButtonLink>
+          <a
+            href={telHref(catalog.clinic.phone)}
+            className={buttonClasses({ variant: "secondary" })}
+          >
+            <Phone className="size-4" aria-hidden="true" />
+            <span className="tabular-nums">Call {catalog.clinic.phone}</span>
+          </a>
         </div>
       </div>
     </>

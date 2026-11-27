@@ -38,7 +38,7 @@ export function Hero({
             : "lg:grid-cols-[minmax(0,1fr)_27rem] lg:items-start",
         )}
       >
-        <div className="animate-fade-up">
+        <div className="motion-safe:animate-fade-up">
           <p className="eyebrow eyebrow-rule">{eyebrow}</p>
           <h1
             id="hero-heading"
