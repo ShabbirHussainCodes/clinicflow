@@ -113,9 +113,14 @@ export default async function DashboardPage() {
         title={`${greeting(hourInZone(new Date(now), timezone))}, ${firstName}`}
         description={`${formatCalendarDate(today, "long")}. Here is what's happening at the clinic.`}
         actions={
-          <ButtonLink href="/admin/appointments" variant="secondary">
-            All appointments
-          </ButtonLink>
+          <>
+            <ButtonLink href="/admin/appointments/new" data-testid="new-appointment">
+              New appointment
+            </ButtonLink>
+            <ButtonLink href="/admin/appointments" variant="secondary">
+              All appointments
+            </ButtonLink>
+          </>
         }
       />
 

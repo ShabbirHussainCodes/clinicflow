@@ -1,6 +1,6 @@
 # ClinicFlow
 
-> **Current development direction:** flexible business website foundation, independent client deployments and optional business modules; current healthcare booking is the first implemented profile. Begin with [the architecture and Claude Code handoff](docs/START_HERE.md). The owner reviews and commits changes in VS Code; planned features are labeled explicitly.
+> **Scope:** a reusable **clinic** website and appointment starter. Each real clinic gets its own repository, Supabase project and deployment, with its name, branding, doctors, services, photos and timings changed. Begin with [docs/START_HERE.md](docs/START_HERE.md). Work happens on `main`; the owner reviews and commits from VS Code.
 
 A professional clinic website and appointment management application. Patients discover the clinic,
 pick a service, a doctor and a genuinely free time slot, and receive a booking reference in about a
@@ -38,6 +38,8 @@ More: [services](docs/screenshots/services-desktop.png) · [doctors](docs/screen
 - Safe retry after a lost connection: "Check again" (or a page reload) finds the booking that was already saved,
   and never creates a second one
 - Confirmation page with a non-guessable booking reference, directions, next steps, calendar (.ics) download
+- Honest status wording: an online booking is **reserved** (pending) until staff confirm it; how the clinic
+  confirms is one sentence in `src/config/site.ts` (`confirmationNote`)
 
 **Clinic staff**
 
@@ -46,7 +48,14 @@ More: [services](docs/screenshots/services-desktop.png) · [doctors](docs/screen
   chart, popular services, doctor workload and recent activity
 - Appointments: search (name, phone, reference), filter (date, doctor, service, status), sort,
   detail view with history, confirm / complete / no-show / cancel (with confirmation), reschedule, notes
-- Schedule: weekly hours (including split shifts), slot length, breaks, holidays and unavailable dates
+- New appointment for a patient on the **phone or at the desk**: same availability rules as online booking,
+  staff choose "confirmed" or "pending", and the history records the source and the staff member; a double
+  click or retry never creates a second appointment
+- **Open WhatsApp** on an appointment: a ready-written message for its real status (reserved, confirmed,
+  moved, cancelled) that staff review and send themselves; nothing is sent or recorded by ClinicFlow, and the
+  message never contains the reason for visit or notes
+- Schedule: weekly hours (including split shifts), slot length, breaks, holidays and unavailable dates; on phones
+  each day collapses to a one-line summary, and unsaved changes are marked and protected from accidental navigation
 
 **Platform**
 
@@ -169,6 +178,12 @@ npm run clinic:init -- --dir clinic-setup --expect <host:port/db> --environment 
 
 `fixtures/clinic-setup/` is a fictional one-doctor example of the setup files.
 
+`clinic:check-release` only reads `src/config/site.ts` and the setup files. It **cannot see the live database**:
+before launch, also check the clinic, doctor and service rows in the staff area or the Supabase table editor, and
+set `SHOW_DEMO_NOTICE=false`. There is no self-service password reset screen yet; staff passwords are reset with
+`npm run admin:create -- --email <STAFF_EMAIL> --name "<NAME>" --reset-password`. Full launch checklist:
+[docs/CLIENT_INTAKE_AND_LAUNCH.md](docs/CLIENT_INTAKE_AND_LAUNCH.md).
+
 ## Tests and quality gates
 
 ```bash
@@ -217,7 +232,8 @@ docs/                  architecture, database, deployment, n8n, security, testin
 
 - All clinic content, doctors, patients and testimonials are fictional. Placeholder phone numbers
   (`+91 90000 xxxxx`) and `.example` e-mail addresses are used throughout.
-- ClinicFlow does not send SMS, WhatsApp or e-mail itself; that is what the n8n integration is for.
+- ClinicFlow does not send SMS, WhatsApp or e-mail itself; that is what the n8n integration is for. The
+  "Open WhatsApp" button only opens WhatsApp with a draft that a staff member sends by hand.
 - Patients cannot cancel or reschedule on their own; they call the clinic and staff do it.
 - Rate limiting is in memory per server instance (correct for one Render instance); the database
   enforces the per-phone booking cap regardless.
@@ -229,7 +245,8 @@ docs/                  architecture, database, deployment, n8n, security, testin
 **[HANDOVER (start here)](docs/HANDOVER.md)** · [CUSTOMIZE](docs/CUSTOMIZE.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) · [DATABASE](docs/DATABASE.md) · [DEPLOYMENT](docs/DEPLOYMENT.md) ·
 [N8N_INTEGRATION](docs/N8N_INTEGRATION.md) · [SECURITY](docs/SECURITY.md) · [TESTING](docs/TESTING.md) ·
 [ACCESSIBILITY](docs/ACCESSIBILITY.md) · [DESIGN](docs/DESIGN.md) · [DECISIONS](docs/DECISIONS.md) ·
-[BUILD_REPORT](docs/BUILD_REPORT.md) · [NEXT_STEPS](docs/NEXT_STEPS.md) · [PROJECT_BRIEF](docs/PROJECT_BRIEF.md)
+[BUILD_REPORT](docs/BUILD_REPORT.md) · [NEXT_STEPS](docs/NEXT_STEPS.md) · [START_HERE](docs/START_HERE.md) ·
+[CLIENT_INTAKE_AND_LAUNCH](docs/CLIENT_INTAKE_AND_LAUNCH.md) · [PROJECT_BRIEF (original brief)](docs/PROJECT_BRIEF.md)
 
 Fonts are licensed under the SIL Open Font License (see `src/assets/fonts/`). Icons are from
 [lucide](https://lucide.dev) (ISC).

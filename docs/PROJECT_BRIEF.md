@@ -1,5 +1,7 @@
 # ClinicFlow Product Brief
 
+> **Historical document.** This is the original brief. The current scope (clinic-only reusable starter, work on `main`, owner-controlled commits) is in [START_HERE.md](START_HERE.md); where they differ, START_HERE wins.
+
 Historical baseline. The owner’s 27 November 2026 direction is recorded in [START_HERE.md](START_HERE.md): independent client deployments, architecture/design handoff, and owner-controlled commits/publication. Use the new package for planned implementation order; the original product requirements below remain useful context.
 
 ## Product goal

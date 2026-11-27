@@ -170,6 +170,7 @@ export function siteContentTexts(content: SiteContent): string[] {
     ...(content.about?.facilities ?? []),
     ...content.testimonials.flatMap((item) => [item.quote, item.name, item.context]),
     content.testimonialsNote,
+    content.confirmationNote,
     ...content.faqs.flatMap((item) => [item.question, item.answer]),
     content.cta.heading,
     content.cta.text,

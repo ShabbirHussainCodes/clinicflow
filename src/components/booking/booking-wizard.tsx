@@ -15,6 +15,7 @@ import {
   type EarlierBookingResult,
 } from "@/app/(public)/book/actions";
 import {
+  attemptAfterResult,
   clearAttempt,
   createAttempt,
   isAttemptExpired,
@@ -125,6 +126,10 @@ export function BookingWizard({
 
   // The current booking attempt. It is reused, never replaced, while its outcome is uncertain.
   const attempt = useRef<StoredAttempt | null>(null);
+  /** How many sends of the current attempt ended without a known outcome. */
+  const [uncertainSends, setUncertainSends] = useState(0);
+  /** True while a resend of an uncertain attempt is checking what happened to it. */
+  const [rechecking, setRechecking] = useState(false);
   const startedAt = useRef(0);
   const datesRequest = useRef(0);
   const slotsRequest = useRef(0);
@@ -165,9 +170,11 @@ export function BookingWizard({
     if (result.status === "unknown") {
       // Still unknown: keep the attempt, so a new confirmation reuses it and cannot double-book.
       attempt.current = stored;
+      setUncertainSends((count) => Math.max(count, 1));
     } else {
       attempt.current = null;
       clearAttempt();
+      setUncertainSends(0);
     }
     setRecovery(result);
   }
@@ -192,6 +199,7 @@ export function BookingWizard({
   function forgetAttempt() {
     attempt.current = null;
     clearAttempt();
+    setUncertainSends(0);
   }
 
   async function fetchDates(nextDoctorId: string, nextServiceId: string) {
@@ -368,6 +376,8 @@ export function BookingWizard({
     const current = attempt.current ?? createAttempt();
     attempt.current = current;
     saveAttempt(current);
+    const wasUncertain = uncertainSends > 0;
+    setRechecking(wasUncertain);
     setSubmitting(true);
     setSubmitError(null);
     setRecovery(null);
@@ -390,12 +400,14 @@ export function BookingWizard({
 
       if (result.code === "uncertain") {
         // Keep the attempt: "Check again" resends the same ID and cannot book twice.
+        setUncertainSends((count) => count + 1);
         setSubmitError({ message: result.message, code: result.code });
         return;
       }
 
-      // Every other answer is a known outcome, so the next confirmation is a new attempt.
-      forgetAttempt();
+      // This request booked nothing. The attempt is forgotten unless an earlier send of it may
+      // still have been saved (see attemptAfterResult).
+      if (attemptAfterResult(result, wasUncertain) === "forget") forgetAttempt();
 
       if (result.code === "slot_unavailable") {
         // Keep the patient's details; send them back to choose another time on the same day.
@@ -418,6 +430,7 @@ export function BookingWizard({
       }
       setSubmitError({ message: result.message, code: result.code, reference: result.reference });
     } catch {
+      setUncertainSends((count) => count + 1);
       setSubmitError({
         message:
           "We lost the connection before receiving confirmation, so your booking may have been saved. Check again to find out: we will not book you twice.",
@@ -425,6 +438,7 @@ export function BookingWizard({
       });
     } finally {
       setSubmitting(false);
+      setRechecking(false);
     }
   }
 
@@ -452,6 +466,8 @@ export function BookingWizard({
   }
 
   const uncertain = submitError?.code === "uncertain";
+  // After repeated failures the booking system is probably unreachable: calling is the safe path.
+  const stillUncertain = uncertain && uncertainSends >= 2;
   const phoneHref = `tel:${clinic.phone.replace(/[^\d+]/g, "")}`;
 
   return (
@@ -558,13 +574,21 @@ export function BookingWizard({
             <Alert
               tone={uncertain ? "warning" : "danger"}
               title={
-                uncertain ? "We couldn't confirm your booking yet" : "Please check your booking"
+                stillUncertain
+                  ? "We still can't reach the booking system"
+                  : uncertain
+                    ? "We couldn't confirm your booking yet"
+                    : "Please check your booking"
               }
               className="mt-6"
               live="assertive"
               data-testid="submit-error"
             >
-              <p>{submitError.message}</p>
+              <p>
+                {stillUncertain
+                  ? "Your booking may already have been saved. Please call the clinic to check before booking again, or try again in a few minutes. Checking again is safe: it will never book you twice."
+                  : submitError.message}
+              </p>
               {submitError.reference ? (
                 <p className="mt-2">
                   <Link
@@ -577,7 +601,7 @@ export function BookingWizard({
               ) : null}
               {uncertain ? (
                 <p className="mt-2">
-                  Or call the clinic on{" "}
+                  {stillUncertain ? "Clinic phone: " : "Or call the clinic on "}
                   <a
                     href={phoneHref}
                     className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800"
@@ -621,7 +645,7 @@ export function BookingWizard({
             >
               {step === "review"
                 ? submitting
-                  ? uncertain
+                  ? rechecking
                     ? "Checking…"
                     : "Booking…"
                   : uncertain

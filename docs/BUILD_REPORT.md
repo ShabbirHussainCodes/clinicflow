@@ -1,8 +1,32 @@
 # Build report
 
+## Reliability, booking wording, polish, staff booking and Open WhatsApp — 28 November 2026
+
+Branch `main`, base `ade81ce`. **Uncommitted for owner review.** Local Docker Supabase only; one forward migration applied with `supabase migration up` (no reset, seed untouched). Hosted projects were not touched.
+
+**Reliability**
+
+- Bug fixed: after an uncertain send, a later refusal that never reached the booking logic (rate limit, spam check, validation) made the wizard forget the attempt ID, so the next confirmation could book twice. `attemptAfterResult` (`src/lib/booking-attempt.ts`) now keeps the ID in that case.
+- "Checking…" now really shows while a resend runs (the old label was unreachable). After two uncertain sends the alert says the booking system cannot be reached and points to the clinic phone.
+- New tests: unit (keep/forget rule); e2e for an unreachable booking system (503 twice, then one booking), changing the time after a lost response (shows the saved reference, no second booking), and an attempt too old to check (sends the patient to the clinic, ID dropped). Existing tests already covered lost response + "Check again", reload recovery, never-reached requests, concurrency and a taken slot.
+
+**Booking wording:** "the time you choose is the time you get" removed. Online bookings are *reserved* until staff confirm; the patient badge reads "Awaiting confirmation". How the clinic confirms is one configurable sentence, `confirmationNote` in `src/config/site.ts` (placeholder `{confirmation}`), used on the home page, FAQ and confirmation page and scanned by the release check. The privacy notice now says what a staff WhatsApp message contains. Reminder wording was already qualified ("if the clinic enables automated reminders").
+
+**Responsive polish:** mobile hero is tighter (smaller headline, shorter demo lede, less spacing; the first doctor's free times are visible on a Pixel 7 first screen); the desktop hero column is centred against the availability panel. Staff schedule: on phones each day is a one-line summary that expands (`aria-expanded`); days with unsaved edits show "Unsaved change"; following a link (e.g. another doctor) or closing the page with unsaved hours asks first; a day with a validation error stays open; remove buttons, add-window links and doctor pills are at least 44 px.
+
+**Staff phone/walk-in booking (Feature A):** migration `20261128100000_staff_booking.sql` (source values `phone`/`walk_in`, `created` history carries the source, shared `app_private.create_appointment`, `admin_create_appointment`, admins may read staff names). Page `/admin/appointments/new` with "New appointment" buttons on the dashboard and appointments list. Same slot function as online booking (hours, breaks, holidays, minimum notice, window, conflicts); server action and database both require an active admin; attempt ID + disabled button make double clicks and retries safe; the initial status (confirmed/pending) has no default and must be chosen; the detail page shows the source and the staff member's name in the history.
+
+**Open WhatsApp (Feature B):** `src/lib/whatsapp.ts` + card on the appointment page. Message follows the real status (reserved, confirmed, moved and pending/confirmed, cancelled; none for completed/no-show); only name, clinic, service, doctor, date, time and reference; E.164 validation, control characters removed, length cap, URL-encoded. Plain link in a new tab: nothing sent, recorded or changed.
+
+**Docs:** CLAUDE.md now says work on `main`; START_HERE, handoff, product blueprint, intake/launch checklist (live-database check, staff booking/WhatsApp gates, staff password reset), implementation plan, README, CUSTOMIZE, DATABASE, TESTING, SECURITY, HANDOVER (no feature branches, no `git add .`), DEPLOYMENT, N8N_INTEGRATION and DECISIONS 42–48 updated. `BUSINESS_ADAPTATION.md` and `CLIENT_CONFIGURATION.md` deleted (multi-business only). Old entries that called committed work "uncommitted" corrected.
+
+**Verification (actual runs):** lint clean (one new hook-dependency warning found and fixed); typecheck clean; unit **167 passed** (19 files; baseline 154); database **115 passed** (9 files; baseline 106; the privilege audit list gained `admin_create_appointment`, an intended new API); browser, fresh production build, **66 passed** (desktop + mobile; previous 57). Two new e2e tests first failed because of ambiguous test locators (fixed in the tests, not the app). Local demo data intact afterwards (clinic name, 4 active doctors, 25 schedule windows; test bookings remain as in earlier runs; scratch DB absent). Screenshots of the home page checked at 1440 px and Pixel 7.
+
+**Not verified / limits:** no physical phone or iOS Safari; the WhatsApp link was checked for format and stubbed in tests, never opened in the real app; hosted Supabase/Render not touched (the new migration must be pushed there before deploying); walk-ins inside the clinic's minimum notice cannot be booked (same rule as online); `clinic:check-release` still cannot see database rows; known `The destination stream closed early` server log noise during e2e (aborted connections, pre-existing); `format:check` still warns on three docs that were unformatted in the baseline.
+
 ## Clinic setup tools and layout fixes (Phases 2–3, clinic only) — 27 November 2026
 
-Branch `main`, base `1d3198f`. Uncommitted for owner review. **Owner decision:** clinic only. A first, larger implementation (generic business profiles, a fictional non-medical business, module guards, runtime client package) was discarded before commit; the owner restored the tree with `git restore .` and removed those files. What remains:
+Branch `main`, base `1d3198f`. Committed by the owner as `ade81ce`. **Owner decision:** clinic only. A first, larger implementation (generic business profiles, a fictional non-medical business, module guards, runtime client package) was discarded before commit; the owner restored the tree with `git restore .` and removed those files. What remains:
 
 - `fixtures/clinic-setup/`: fictional one-doctor example of the setup files (`clinic.json`, `services.json`, `doctors.json`, `schedule.json`).
 - `src/lib/clinic-setup/` (schema, validation with file/field errors, transactional import) and `scripts/clinic.ts`: `npm run clinic:check-release`, `clinic:plan`, `clinic:init` (see CUSTOMIZE section 6).
@@ -15,7 +39,7 @@ Branch `main`, base `1d3198f`. Uncommitted for owner review. **Owner decision:**
 
 ## Phase 0 + Phase 1 (release-critical reliability) — 27 November 2026
 
-Branch `main` (owner works on `main` only). Base: `cec1896` (docs package) on top of `b0bf2b8` (earlier reliability fixes, verified present and not repeated). All changes are uncommitted for owner review. Only the local Docker Supabase stack (`clinicflow`, 127.0.0.1:54322) with fictional demo/test data was used; the three new migrations were applied with `npx supabase migration up --local` (no reset). No hosted service, real message or credential was touched.
+Branch `main` (owner works on `main` only). Base: `cec1896` (docs package) on top of `b0bf2b8` (earlier reliability fixes, verified present and not repeated). Committed by the owner as `1d3198f`. Only the local Docker Supabase stack (`clinicflow`, 127.0.0.1:54322) with fictional demo/test data was used; the three new migrations were applied with `npx supabase migration up --local` (no reset). No hosted service, real message or credential was touched.
 
 **Phase 0 baseline (before any change):** lint and typecheck clean; unit **133 passed**; database **81 passed**; browser (production build, desktop + mobile) **51 passed**.
 
@@ -47,7 +71,7 @@ At the owner's request, work switched from application implementation to documen
 
 No additional application code was implemented in this documentation phase. The reliability code below already existed in local commit `b0bf2b8`. Its migration was applied to the original local ClinicFlow database without resetting it; the live local calendar was checked after the branch switch. The isolated test database was stopped, and the owner's localhost server was left running.
 
-Repository guidance now reflects owner-controlled commits from VS Code instead of automatic push/PR instructions. Proposed scripts/features are explicitly marked as planned. These documentation changes are left uncommitted for owner review. See the handoff for the next implementation task: Phase 0 then Phase 1A.
+Repository guidance now reflects owner-controlled commits from VS Code instead of automatic push/PR instructions. Proposed scripts/features are explicitly marked as planned. These documentation changes were committed by the owner as `cec1896`. See the handoff for the next implementation task: Phase 0 then Phase 1A.
 
 ## Local reliability fixes — 27 November 2026
 
@@ -139,6 +163,6 @@ insufficient contrast on a few text colours; invalid `<dl>` markup; test-induced
 - No patient self-service, no CAPTCHA, no MFA, in-memory rate limiting (see `docs/SECURITY.md`).
 - Dev-only `npm audit` findings (5, lint toolchain) remain.
 
-## Scope clarification — flexible business foundation
+## Scope clarification — flexible business foundation (superseded: clinic only, see DECISIONS 38 and 42)
 
 The owner clarified that Ahmedabad was an example, not a selected client. Updated the architecture, configuration, design, implementation plan, intake and Claude handoff to support a reusable website core with business profiles and explicit workflow modules. Added BUSINESS_ADAPTATION with dependency validation, disabled-feature behavior and incremental extraction from the existing healthcare implementation. No application code changed; other business modules remain planned. Documentation remains uncommitted for owner review.

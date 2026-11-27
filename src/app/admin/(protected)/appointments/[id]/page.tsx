@@ -14,7 +14,9 @@ import {
 
 import { AppointmentActions } from "@/components/admin/appointment-actions";
 import { NotesForm } from "@/components/admin/notes-form";
+import { WhatsAppShortcut } from "@/components/admin/whatsapp-shortcut";
 import { Card } from "@/components/ui/card";
+import { Alert } from "@/components/ui/feedback";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { requireAdmin } from "@/lib/auth";
 import { getAppointmentDetail, getClinicSettings } from "@/lib/admin/queries";
@@ -28,6 +30,8 @@ import {
 } from "@/lib/datetime";
 import { STATUS_LABELS, type AppointmentStatus } from "@/lib/validation/admin";
 import { AGE_RANGE_LABELS, formatIndianMobile, type AgeRange } from "@/lib/validation/booking";
+import { SOURCE_LABELS } from "@/lib/validation/staff-booking";
+import { whatsAppLink } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Appointment" };
@@ -41,7 +45,14 @@ function historyLabel(
   },
   timeZone: string,
 ): string {
-  if (item.event === "created") return "Booking created";
+  if (item.event === "created") {
+    const source = typeof item.metadata.source === "string" ? item.metadata.source : null;
+    return source === "phone" || source === "walk_in"
+      ? `Booking created (${SOURCE_LABELS[source]!.toLowerCase()})`
+      : source === "web"
+        ? "Booking created online"
+        : "Booking created";
+  }
   if (item.event === "note_updated") return "Internal notes updated";
   if (item.event === "rescheduled") {
     const from =
@@ -60,17 +71,32 @@ function historyLabel(
 
 export default async function AppointmentDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireAdmin();
   const { id } = await params;
+  const justCreated = (await searchParams).created === "1";
   const [appointment, clinic] = await Promise.all([getAppointmentDetail(id), getClinicSettings()]);
   if (!appointment) notFound();
 
   const tz = clinic.timezone;
   const today = todayInZone(tz);
   const hasStarted = Date.parse(appointment.start_at) <= nowMs();
+  const whatsApp = whatsAppLink(appointment.patient_phone, {
+    status: appointment.status,
+    rescheduled: appointment.history.some((item) => item.event === "rescheduled"),
+    patientName: appointment.patient_name,
+    clinicName: clinic.name,
+    clinicPhone: clinic.phone,
+    doctorName: appointment.doctor.full_name,
+    serviceName: appointment.service.name,
+    startAt: appointment.start_at,
+    timeZone: tz,
+    reference: appointment.reference,
+  });
 
   return (
     <>
@@ -80,6 +106,18 @@ export default async function AppointmentDetailPage({
       >
         <ArrowLeft className="size-4" aria-hidden="true" /> All appointments
       </Link>
+
+      {justCreated ? (
+        <Alert
+          tone="success"
+          title={`Appointment ${appointment.reference} created`}
+          className="mb-6"
+          data-testid="created-notice"
+        >
+          It is saved as <strong>{STATUS_LABELS[appointment.status].toLowerCase()}</strong>. Give
+          the patient the booking reference.
+        </Alert>
+      ) : null}
 
       <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
@@ -196,8 +234,8 @@ export default async function AppointmentDetailPage({
                 </dt>
                 <dd>
                   {formatDateTime(appointment.created_at, tz)}{" "}
-                  <span className="text-ink-500">
-                    · {appointment.source === "web" ? "online" : "by staff"}
+                  <span className="text-ink-500" data-testid="detail-source">
+                    · {(SOURCE_LABELS[appointment.source] ?? "By staff").toLowerCase()}
                   </span>
                 </dd>
               </div>
@@ -229,7 +267,11 @@ export default async function AppointmentDetailPage({
                   <p className="font-semibold text-ink-900">{historyLabel(item, tz)}</p>
                   <p className="text-sm text-ink-500">
                     {formatDateTime(item.created_at, tz)} ·{" "}
-                    {item.by_staff ? "by staff" : "by patient or system"}
+                    {item.by_staff
+                      ? item.staff_name
+                        ? `by ${item.staff_name}`
+                        : "by staff"
+                      : "by patient or system"}
                   </p>
                   {item.note ? <p className="mt-1 text-sm text-ink-700">“{item.note}”</p> : null}
                 </li>
@@ -250,6 +292,9 @@ export default async function AppointmentDetailPage({
               lastDate={addDays(today, clinic.booking_window_days)}
               patientName={appointment.patient_name}
             />
+          </Card>
+          <Card className="p-6">
+            <WhatsAppShortcut link={whatsApp} />
           </Card>
           <Card className="p-6">
             <NotesForm

@@ -38,6 +38,21 @@ describe("fillText", () => {
   });
 });
 
+describe("{confirmation}", () => {
+  it("inserts the clinic's confirmation note, with its own placeholders filled", () => {
+    expect(fillText("Reserved. {confirmation}", clinic, 2011, "Staff call you from {phone}.")).toBe(
+      "Reserved. Staff call you from +91\u00a090000\u00a000142.",
+    );
+  });
+
+  it("does not loop when the note mentions itself, and stays visible when unset", () => {
+    expect(fillText("{confirmation}", clinic, 2011, "We confirm. {confirmation}")).toBe(
+      "We confirm. ",
+    );
+    expect(fillText("{confirmation}", clinic, 2011, null)).toBe("{confirmation}");
+  });
+});
+
 describe("localityOf", () => {
   it("prefers the second address line and falls back to the city", () => {
     expect(localityOf(clinic)).toBe("Shanti Nagar");

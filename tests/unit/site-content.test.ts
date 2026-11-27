@@ -22,7 +22,15 @@ function allText(): string[] {
   ].filter((value): value is string => typeof value === "string");
 }
 
-const KNOWN_PLACEHOLDERS = new Set(["clinic", "city", "locality", "phone", "email", "year"]);
+const KNOWN_PLACEHOLDERS = new Set([
+  "clinic",
+  "city",
+  "locality",
+  "phone",
+  "email",
+  "year",
+  "confirmation",
+]);
 
 describe("site content (src/config/site.ts)", () => {
   it("only uses placeholders that exist", () => {

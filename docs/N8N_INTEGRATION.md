@@ -19,6 +19,8 @@ events to a webhook, retrying failures with backoff. Until configured it returns
 
 No event is emitted for no-show. The free-text visit reason and staff notes are **never** included.
 
+A staff phone/walk-in booking emits `appointment.created` like an online booking. If staff create it as confirmed, the payload's `status` is already `confirmed` and **no separate** `appointment.confirmed` event follows, so a workflow that sends confirmations should look at `status` on `created` too. The booking source is not in payload version 1. The in-app "Open WhatsApp" button emits no event: staff send that message by hand.
+
 ## Payload (version 1)
 
 ```json

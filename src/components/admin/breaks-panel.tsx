@@ -80,7 +80,7 @@ export function BreaksPanel({ doctorId, breaks }: { doctorId: string; breaks: Br
                 type="button"
                 onClick={() => remove(item.id)}
                 disabled={pending}
-                className="flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-500 hover:bg-danger-50 hover:text-danger-700"
+                className="flex size-11 shrink-0 items-center justify-center rounded-sm text-ink-500 hover:bg-danger-50 hover:text-danger-700"
                 aria-label={`Remove break ${item.label}`}
               >
                 <Trash2 className="size-4" aria-hidden="true" />

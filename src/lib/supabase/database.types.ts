@@ -238,7 +238,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "admin_dashboard_summary":
+            "admin_create_appointment":
+{ Args: { "p_age_range"?: string,"p_attempt_id": string,"p_consent": boolean,"p_doctor_id": string,"p_patient_email"?: string,"p_patient_name": string,"p_patient_phone": string,"p_service_id": string,"p_source": string,"p_start_at": string,"p_status": string,"p_visit_reason"?: string }; Returns: Json
+                           },
+"admin_dashboard_summary":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "admin_get_reschedule_slots":

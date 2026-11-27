@@ -54,7 +54,10 @@ export default async function PrivacyPage() {
             <p>
               Authorised clinic staff who sign in to the appointment dashboard. If the clinic
               enables automated reminders, your name, mobile number and email are passed to the
-              messaging service the clinic has chosen, solely to send you appointment messages.
+              messaging service the clinic has chosen, solely to send you appointment messages. If
+              clinic staff message you on WhatsApp, the message contains only your name and the
+              appointment&rsquo;s service, doctor, date, time and booking reference, and is sent
+              through WhatsApp by a staff member.
             </p>
           </section>
           <section>

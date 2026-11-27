@@ -52,10 +52,12 @@ You do **not** repeat `env:local`, `db:reset` or `admin:create` each day.
 
 ## Working with Claude Code and Git (your own commits)
 
+All work happens on `main`; Claude Code never commits, pushes or switches branches. It finishes with an exact
+`git add` list and a commit message, and you commit from VS Code.
+
 ```
 git checkout main
 git pull origin main
-git checkout -b feature/short-name
 ```
 
 Work with Claude Code (start it inside the `clinicflow` folder; it reads `CLAUDE.md`). Before committing:
@@ -68,14 +70,13 @@ npm run verify
 - `git status` must **not** list `.env.local`, `node_modules` or `test-results`.
 - Changed anything in `supabase/`? Also run `npm run test:db`.
 
-```
-git add .
-git commit -m "feat: what you changed"
-git push -u origin feature/short-name
-```
+Stage only the files Claude listed (never `git add .`), then commit and push:
 
-Open a Pull Request on GitHub, review it, merge it yourself, then `git checkout main` and `git pull origin main`.
-**Never commit directly on `main`.**
+```
+git add <the listed files>
+git commit -m "feat: what you changed"
+git push origin main
+```
 
 ## Handing over to a client
 

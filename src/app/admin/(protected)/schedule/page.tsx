@@ -56,7 +56,7 @@ export default async function SchedulePage({
               href={`/admin/schedule?doctor=${doctor.id}`}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
+                "inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold motion-safe:transition-colors",
                 active
                   ? "border-brand-700 bg-brand-700 text-white"
                   : "border-sand-300 bg-surface text-ink-700 hover:border-brand-600 hover:bg-brand-50",

@@ -1,33 +1,36 @@
 # Next steps (priority order)
 
-**Current owner direction:** architecture/design is documented in [START_HERE.md](START_HERE.md); implement [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) one phase at a time on `main`. The owner reviews and commits in VS Code and handles all git actions.
+**Scope:** reusable **clinic-only** website and appointment starter; each real clinic gets its own repository and deployment ([START_HERE.md](START_HERE.md)). Work happens on `main`; the owner reviews and commits in VS Code and does every git action.
 
-Status (27 November 2026): Phase 1 committed (`1d3198f`). Clinic setup tools and layout fixes are uncommitted for review. **Scope is clinic only** (owner decision): no generic business profiles or non-medical variants.
+Status (28 November 2026): reliability fixes, consistent booking wording, responsive polish, staff phone/walk-in booking and the Open WhatsApp shortcut are done and **uncommitted for owner review** (see the top of [BUILD_REPORT.md](BUILD_REPORT.md)). Earlier work is committed (`1d3198f`, `ade81ce`).
 
-Next, in order:
+## Now
 
-1. **Owner:** review and commit the clinic setup tools and layout fixes (no database migration in this change).
-2. **When a real clinic signs:** separate repository; fill `clinic-setup/` from the example and `src/config/site.ts`; apply migrations to the client's own Supabase project; `clinic:plan`, `clinic:init`, `admin:create`; `clinic:check-release` must be clean; `SHOW_DEMO_NOTICE=false`.
-3. Real photographs and logo, physical Android/iPhone review, and a privacy notice reviewed for that clinic.
+1. **Owner:** review and commit this change set. It contains a new migration (`20261128100000_staff_booking.sql`); it is already applied to the local database. Any hosted Supabase project needs it before the new code is deployed:
+   `npx supabase link --project-ref <YOUR_PROJECT_REF>`, `npx supabase db push --dry-run`, then `npx supabase db push`.
+2. **Owner:** quick manual check on localhost: book online, create a phone booking in Admin → Appointments → New appointment, try Open WhatsApp only with your own test number, and open Schedule on a phone.
 
-The longer-term backlog follows:
+## When a real clinic signs
 
-1. **Real photography and logo for each client** (portraits, clinic photo, map picture, logo) and a read-through of every sentence in `src/config/site.ts`. Without photographs the site is clean but cannot look like a specific clinic. See `docs/CUSTOMIZE.md`.
-2. **Edit the site from the staff area**: clinic details, doctors, services, the wording in `src/config/site.ts` (move it to a table) and photo upload through Supabase Storage, so a client never edits files or the database by hand.
-3. **Manual accessibility pass** (`docs/ACCESSIBILITY.md`) and a real-device check (iOS Safari, Android Chrome), including the new FAQ accordion, hours table and the pinned Call and Book bar.
-4. **Investigate the `The destination stream closed early` server log lines** seen during e2e runs (see `docs/BUILD_REPORT.md`); confirm they are only aborted-connection noise. They are now more frequent because one test navigates quickly between pages.
-5. **Real clinic data**: replace seed content, set `SHOW_DEMO_NOTICE=false`, review the privacy notice with a lawyer, add the clinic's real hours/holidays.
-6. **Hosted deployment dry run** following `docs/DEPLOYMENT.md` (not performed here: no hosted Supabase/Render access). Verify the checklist.
-7. **Search and sharing**: structured data (`MedicalClinic`, `Physician`), a social preview image, a page per doctor and per service.
-8. **Automation**: connect n8n (`docs/N8N_INTEGRATION.md`), pick a scheduler, build confirmation/reminder workflows.
-9. **Abuse protection**: Turnstile CAPTCHA; shared rate-limit store if scaling beyond one instance.
-10. **Staff features**: create bookings by phone (`source='admin'` exists in the schema), multiple roles, MFA, password reset.
-11. **Patient self-service** cancel/reschedule via a verified secret; waitlist.
-12. **Languages**: Hindi and Marathi copy needs a Devanagari font subset (the bundled fonts are Latin only).
-13. **Data lifecycle**: retention/anonymisation of old appointments; export.
-14. **Quality**: visual regression snapshots, load test of the slot RPCs, CI caching.
+3. Separate repository from this starter; fill `clinic-setup/` (example in `fixtures/clinic-setup/`) and `src/config/site.ts`, including `confirmationNote`; add photos and logo.
+4. Client's own Supabase project: `npx supabase db push`, `clinic:plan`, `clinic:init`, `admin:create` for each staff member.
+5. Launch checklist in [CLIENT_INTAKE_AND_LAUNCH.md](CLIENT_INTAKE_AND_LAUNCH.md): `clinic:check-release` clean, **live database checked for demo rows** (the release check cannot see the database), `SHOW_DEMO_NOTICE=false`, staff password-reset procedure agreed and tested, privacy notice reviewed.
 
-Resume locally (on `main`):
+## Backlog (only when a client needs it)
+
+6. Real-device review (iOS Safari, Android Chrome) of booking, the staff booking form, the schedule on a phone and the WhatsApp link.
+7. Self-service staff password reset / MFA screen (today: `npm run admin:create -- --reset-password`).
+8. Today's printable reception list; appointments CSV export (deferred by owner).
+9. Patient self-cancel with a verified secret (deferred by owner).
+10. Staff booking "right now" for walk-ins inside the minimum-notice window (today the clinic lowers `min_notice_minutes`).
+11. Edit clinic details, doctors, services and photos from the staff area instead of files.
+12. Booking source in the n8n payload (version 2); n8n confirmation/reminder workflows.
+13. Hindi/Marathi copy (needs a Devanagari font subset); structured data and social preview image.
+14. Turnstile CAPTCHA and a shared rate-limit store if spam or scaling require it.
+15. Retention/anonymisation of old appointments; visual-regression and load tests.
+16. Confirm the `The destination stream closed early` e2e server log lines are only aborted-connection noise.
+
+## Resume locally (on `main`)
 
 ```sh
 cd /Users/shabbir/Projects/clinicflow
@@ -36,4 +39,4 @@ npx supabase migration up --local
 npm run dev
 ```
 
-Keep the existing `.env.local`; use `npm run env:local` only when the local connection changes. Do not run `db:reset` to upgrade an existing database. Testing instructions remain in `docs/TESTING.md`.
+Keep the existing `.env.local`; use `npm run env:local` only when the local connection changes. Do not run `db:reset` to upgrade an existing database. Tests: [TESTING.md](TESTING.md).

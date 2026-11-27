@@ -161,6 +161,8 @@ export interface AppointmentDetail {
     metadata: Record<string, unknown>;
     created_at: string;
     by_staff: boolean;
+    /** Name of the staff member who made the change, when known. */
+    staff_name: string | null;
   }[];
 }
 
@@ -178,7 +180,9 @@ export async function getAppointmentDetail(id: string): Promise<AppointmentDetai
       .maybeSingle(),
     supabase
       .from("appointment_status_history")
-      .select("id, event, from_status, to_status, note, metadata, created_at, changed_by")
+      .select(
+        "id, event, from_status, to_status, note, metadata, created_at, changed_by, staff:admin_profiles(full_name)",
+      )
       .eq("appointment_id", id)
       .order("created_at", { ascending: true })
       .order("id", { ascending: true }),
@@ -208,6 +212,7 @@ export async function getAppointmentDetail(id: string): Promise<AppointmentDetai
           : {},
       created_at: item.created_at,
       by_staff: item.changed_by !== null,
+      staff_name: item.staff?.full_name ?? null,
     })),
   };
 }
@@ -248,7 +253,7 @@ export const getClinicSettings = cache(async () => {
   const supabase = await createSessionClient();
   const { data, error } = await supabase
     .from("clinics")
-    .select("name, timezone, booking_window_days, min_notice_minutes")
+    .select("name, phone, timezone, booking_window_days, min_notice_minutes")
     .limit(1)
     .single();
   if (error) throw new AdminDataError("Could not load clinic settings.", { cause: error });

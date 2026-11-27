@@ -14,13 +14,15 @@ export function localityOf(clinic: Pick<ClinicText, "address_line2" | "city">): 
 }
 
 /**
- * Fills {clinic}, {city}, {locality}, {phone}, {email} and {year} in text from `src/config/site.ts`.
+ * Fills {clinic}, {city}, {locality}, {phone}, {email}, {year} and {confirmation} in text from
+ * `src/config/site.ts`.
  * Unknown placeholders are left as written so a typo is visible on the page instead of vanishing.
  */
 export function fillText(
   text: string,
   clinic: ClinicText,
   establishedYear: number | null = siteContent.establishedYear,
+  confirmationNote: string | null = siteContent.confirmationNote,
 ): string {
   const values: Record<string, string | undefined> = {
     clinic: clinic.name,
@@ -30,6 +32,16 @@ export function fillText(
     phone: clinic.phone.replace(/ /g, "\u00a0"),
     email: clinic.email,
     year: establishedYear === null ? undefined : String(establishedYear),
+    // The note may itself use the other placeholders (but not {confirmation}).
+    confirmation:
+      confirmationNote === null
+        ? undefined
+        : fillText(
+            confirmationNote.replace(/\{confirmation\}/g, ""),
+            clinic,
+            establishedYear,
+            null,
+          ),
   };
   return text.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 }

@@ -11,7 +11,7 @@ const STEPS = [
   },
   {
     title: "Select a time",
-    text: "Only open times are shown, so the time you choose is the time you get.",
+    text: "Only free times are shown. The time you pick is reserved for you straight away.",
   },
   {
     title: "Get your reference",
@@ -19,7 +19,7 @@ const STEPS = [
   },
 ] as const;
 
-export function HowItWorks() {
+export function HowItWorks({ confirmationNote }: { confirmationNote: string }) {
   return (
     <section aria-labelledby="how-heading" className="bg-sand-50 py-16 sm:py-20 lg:py-24">
       <div className="container-page">
@@ -27,7 +27,7 @@ export function HowItWorks() {
           id="how-heading"
           eyebrow="How booking works"
           title="Four steps, about a minute"
-          description="Choose your time online. The clinic will contact you to confirm your appointment."
+          description={`Book online and your time is reserved. ${confirmationNote}`}
         />
         <ol className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {STEPS.map((step, index) => (

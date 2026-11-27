@@ -87,3 +87,24 @@ export function clearAttempt(store: KeyValueStore | null = defaultStore()): void
     // Nothing to clear.
   }
 }
+
+/**
+ * What the browser does with the current attempt ID after the server answers.
+ *
+ * - `uncertain`: keep it, the request may have been saved.
+ * - success, or an answer that settles this attempt for good (`attempt_conflict`,
+ *   `attempt_expired`): forget it.
+ * - any other refusal (taken slot, rate limit, validation...): that request booked nothing. If an
+ *   EARLIER send of the same attempt was uncertain, it may still have been saved, so the ID is kept
+ *   and the next confirmation resends it (the database then returns that booking instead of making
+ *   a second one). Otherwise it is forgotten and the next confirmation is a new attempt.
+ */
+export function attemptAfterResult(
+  result: { ok: true } | { ok: false; code: string },
+  wasUncertain: boolean,
+): "keep" | "forget" {
+  if (result.ok) return "forget";
+  if (result.code === "uncertain") return "keep";
+  if (result.code === "attempt_conflict" || result.code === "attempt_expired") return "forget";
+  return wasUncertain ? "keep" : "forget";
+}

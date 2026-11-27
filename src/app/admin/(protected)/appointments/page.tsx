@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Inbox } from "lucide-react";
 import { AppointmentFiltersForm } from "@/components/admin/appointment-filters";
 import { AppointmentsTable } from "@/components/admin/appointments-table";
 import { PageHeader } from "@/components/admin/page-header";
+import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/feedback";
 import { requireAdmin } from "@/lib/auth";
 import {
@@ -60,7 +61,15 @@ export default async function AppointmentsPage({
 
   return (
     <>
-      <PageHeader title="Appointments" description="Search, filter and manage every booking." />
+      <PageHeader
+        title="Appointments"
+        description="Search, filter and manage every booking."
+        actions={
+          <ButtonLink href="/admin/appointments/new" data-testid="new-appointment">
+            New appointment
+          </ButtonLink>
+        }
+      />
 
       <AppointmentFiltersForm
         filters={filters}

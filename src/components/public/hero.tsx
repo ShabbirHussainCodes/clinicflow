@@ -32,26 +32,26 @@ export function Hero({
     <section aria-labelledby="hero-heading" className="border-b border-sand-200">
       <div
         className={cn(
-          "container-page grid gap-10 pb-12 pt-10 sm:pb-16 sm:pt-14 lg:gap-16 lg:pb-20 lg:pt-20",
+          "container-page grid gap-8 pb-10 pt-8 sm:gap-10 sm:pb-16 sm:pt-14 lg:gap-16 lg:pb-20 lg:pt-20",
           image
             ? "lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch"
-            : "lg:grid-cols-[minmax(0,1fr)_27rem] lg:items-start",
+            : "lg:grid-cols-[minmax(0,1fr)_27rem] lg:items-center",
         )}
       >
         <div className="motion-safe:animate-fade-up">
           <p className="eyebrow eyebrow-rule">{eyebrow}</p>
           <h1
             id="hero-heading"
-            className="mt-6 text-[2.375rem] leading-[1.08] sm:text-5xl lg:text-[3.5rem]"
+            className="mt-4 text-balance text-[2rem] leading-[1.1] sm:mt-6 sm:text-5xl sm:leading-[1.08] lg:text-[3.5rem]"
           >
             {headline}
           </h1>
           {lede ? (
-            <p className="mt-6 max-w-[34rem] text-[1.1875rem] leading-relaxed text-ink-700">
+            <p className="mt-4 max-w-[34rem] text-[1.0625rem] leading-relaxed text-ink-700 sm:mt-6 sm:text-[1.1875rem]">
               {lede}
             </p>
           ) : null}
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-6 flex flex-col gap-3 sm:mt-9 sm:flex-row">
             <ButtonLink
               href="/book"
               size="lg"
@@ -72,7 +72,7 @@ export function Hero({
               <span className="tabular-nums">Call {phone}</span>
             </a>
           </div>
-          <p className="mt-5 text-sm text-ink-500">
+          <p className="mt-4 text-sm text-ink-500 sm:mt-5">
             No account needed. We only ask for your name and mobile number.
           </p>
         </div>

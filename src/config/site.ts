@@ -6,7 +6,7 @@
  * Everything else a clinic wants to say on its website lives here, in plain text.
  *
  * These placeholders are filled in automatically, so the text stays correct if the database
- * changes: {clinic} {city} {locality} {phone} {email} {year}
+ * changes: {clinic} {city} {locality} {phone} {email} {year} {confirmation}
  *
  * Leave a value empty (`null`, or `[]` for a list) to hide that part of the site.
  * Step-by-step guide: docs/CUSTOMIZE.md
@@ -46,6 +46,13 @@ export interface SiteContent {
   /** Small print under the testimonials. Remove (`null`) for a real clinic. */
   testimonialsNote: string | null;
   faqs: Faq[];
+  /**
+   * How the clinic confirms an online booking, shown wherever the site explains what happens after
+   * booking (and in {confirmation}). An online booking is RESERVED (the time is held, status
+   * "pending") until staff confirm it in the dashboard. Agree this sentence with the clinic: do not
+   * promise a call or message the clinic will not actually make.
+   */
+  confirmationNote: string;
   cta: { heading: string; text: string };
   /** WhatsApp number in international format without "+" or spaces, e.g. "919812345678". */
   whatsapp: string | null;
@@ -64,7 +71,7 @@ export const siteContent: SiteContent = {
   hero: {
     headline: "Family medicine, child health and skin care in {locality}.",
     subheadline:
-      "Doctors for every age under one roof in {city}. Choose a service, pick a time that suits you and get your booking reference straight away.",
+      "Doctors for every age under one roof in {city}. Pick a free time online and get your booking reference straight away.",
   },
 
   about: {
@@ -114,7 +121,7 @@ export const siteContent: SiteContent = {
     {
       question: "How do I know my booking is confirmed?",
       answer:
-        "The booking reference on the confirmation page means your time is held. The clinic then calls you on your mobile number to confirm.",
+        "Your booking reference means the time is reserved for you and nobody else can book it. {confirmation} Your confirmation page then shows the appointment as confirmed.",
     },
     {
       question: "Can I change or cancel my appointment?",
@@ -137,6 +144,8 @@ export const siteContent: SiteContent = {
         "Only what is needed to book: your name and mobile number, and optionally an e-mail address, age range and a short reason for the visit. We do not collect diagnoses or medical records online. Read the privacy notice for details.",
     },
   ],
+
+  confirmationNote: "The clinic will call you on your mobile number to confirm.",
 
   cta: {
     heading: "Book your visit online.",

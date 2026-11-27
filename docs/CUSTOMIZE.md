@@ -1,6 +1,6 @@
 # Make it your client's
 
-This is the current manual customization workflow. For the proposed validated client package and safe fresh-project setup, read [CLIENT_CONFIGURATION.md](CLIENT_CONFIGURATION.md). New clients start from the clean starter, never from a previous client's customized project or database.
+How to turn the starter into one real clinic's site. Every clinic gets its own copy of this repository. New clients start from the clean starter, never from a previous client's customized project or database.
 
 The demo clinic ("Sanjeevani Family Clinic") is only data and text. To turn the site into a real clinic's site you change four things: **data**, **words**, **pictures** and **colours**. No component code needs to change.
 
@@ -50,6 +50,7 @@ One plain file holds everything the clinic says about itself that is not in the 
 - `hero.headline: null` uses the clinic's tagline from the database instead.
 - **Replace the sample testimonials with real reviews you have written permission to publish, or remove them.**
 - Set `testimonialsNote: null` and `credit: null` to remove the demo note and the "Online booking by ClinicFlow" footer line.
+- `confirmationNote` is the sentence that tells patients how the clinic confirms an online booking (online bookings are _reserved_ until staff confirm them). It appears on the home page, in the FAQ (`{confirmation}`) and on the confirmation page. Write what the clinic really does, e.g. "The clinic will call you on your mobile number to confirm." or "Reception will message you on WhatsApp to confirm."
 - `npm test` fails with a clear message if a placeholder is misspelled.
 
 ## 3. Photographs and logo (`public/`)
@@ -114,7 +115,10 @@ Use this for the client's own, **empty** Supabase project after the migrations a
 
 - [ ] Real clinic, doctors and services entered; weekly hours set in Admin, Schedule
 - [ ] `src/config/site.ts` has no sample text; the registration number is real
-- [ ] `npm run clinic:check-release -- --dir clinic-setup` reports no demo or placeholder text
+- [ ] `npm run clinic:check-release -- --dir clinic-setup` reports no demo or placeholder text (it reads files only)
+- [ ] The live database holds no demo rows: check the clinic, doctors, services and bios in the staff area or the Supabase table editor
+- [ ] `confirmationNote` matches how the clinic confirms bookings
+- [ ] Every staff member has their own account, and the clinic knows how a password is reset (`npm run admin:create -- --email <STAFF_EMAIL> --name "<NAME>" --reset-password`)
 - [ ] Photographs and logo added with permission
 - [ ] Privacy notice reviewed by a lawyer
 - [ ] `SHOW_DEMO_NOTICE=false` and `SITE_URL` set to the real address on the host

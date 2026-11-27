@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   ATTEMPT_STORAGE_KEY,
   ATTEMPT_TTL_MS,
+  attemptAfterResult,
   clearAttempt,
   createAttempt,
   isAttemptExpired,
@@ -76,5 +77,29 @@ describe("booking attempt IDs", () => {
     expect(isAttemptExpired(attempt, ATTEMPT_TTL_MS)).toBe(true);
     // A clock set far in the past makes the stored time unusable.
     expect(isAttemptExpired({ ...attempt, createdAt: 10 * 60_000 }, 0)).toBe(true);
+  });
+});
+
+describe("keeping or forgetting the attempt after an answer", () => {
+  it("forgets it after success or an answer that settles the attempt", () => {
+    expect(attemptAfterResult({ ok: true }, true)).toBe("forget");
+    expect(attemptAfterResult({ ok: false, code: "attempt_conflict" }, true)).toBe("forget");
+    expect(attemptAfterResult({ ok: false, code: "attempt_expired" }, true)).toBe("forget");
+  });
+
+  it("keeps it while the outcome is uncertain", () => {
+    expect(attemptAfterResult({ ok: false, code: "uncertain" }, false)).toBe("keep");
+  });
+
+  it("keeps it after a refusal that follows an uncertain send, so a retry cannot book twice", () => {
+    // e.g. the rate limit stops a retry while an earlier send may still have been saved.
+    for (const code of ["rate_limited", "rejected", "validation", "slot_unavailable"]) {
+      expect(attemptAfterResult({ ok: false, code }, true)).toBe("keep");
+    }
+  });
+
+  it("starts a new attempt after a plain refusal", () => {
+    expect(attemptAfterResult({ ok: false, code: "slot_unavailable" }, false)).toBe("forget");
+    expect(attemptAfterResult({ ok: false, code: "rate_limited" }, false)).toBe("forget");
   });
 });

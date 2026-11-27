@@ -12,6 +12,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { fetchConfirmation } from "@/lib/data/booking";
 import { formatDateLong, formatTimeRange } from "@/lib/datetime";
 import { doctorPhoto } from "@/lib/public-images";
+import { fillText } from "@/lib/site-text";
 import { clientIpFrom, rateLimit } from "@/lib/rate-limit";
 import { normalizeReference } from "@/lib/validation/booking";
 
@@ -69,7 +70,7 @@ export default async function ConfirmationPage({
     ? [
         ...(confirmation.status === "pending"
           ? [
-              "The clinic will contact you on your mobile number to confirm. Your booking is held in the meantime.",
+              `Your time is reserved while the clinic confirms it. ${fillText("{confirmation}", clinic)}`,
             ]
           : []),
         "Please arrive about 10 minutes early and carry any previous prescriptions or reports you have.",
@@ -124,7 +125,7 @@ export default async function ConfirmationPage({
             <h2 id="details-heading" className="font-sans text-xl font-semibold tracking-normal">
               Appointment details
             </h2>
-            <StatusBadge status={confirmation.status} />
+            <StatusBadge status={confirmation.status} audience="patient" />
           </div>
 
           <div className="mt-5 flex items-center gap-4 rounded-md bg-sand-50 p-4">

@@ -1,8 +1,6 @@
-# Adaptable business experience and healthcare reference design
+# Clinic experience design
 
-The reusable design system covers identity, typography, spacing, navigation, editorial sections, contact presentation, responsive behavior and accessible motion. Each client selects approved page sections/order, imagery and a primary action appropriate to its business. No city or client is assumed. The detailed clinic layouts below are the first reference profile, not mandatory content for every website.
-
-For a hospital website, the profile may prioritize departments, specialists, locations and accurate contact routes; admission/emergency/clinical operations require separately implemented workflows. For a non-medical service business, use its services, team, work/gallery, locations and call/enquiry journey; remove patient language, medical qualifications and appointment controls unless an appropriate module exists. Section configuration selects from registered components; it must not execute arbitrary supplied HTML or JavaScript. See [BUSINESS_ADAPTATION.md](BUSINESS_ADAPTATION.md).
+The design system covers identity, typography, spacing, navigation, editorial sections, contact presentation, responsive behaviour and accessible motion for a clinic website and its staff area. No city or client is assumed: each clinic supplies its own name, logo, palette, photos and approved wording.
 
 Status: design direction for implementation. Keep the working booking engine; improve how its real behavior is communicated.
 

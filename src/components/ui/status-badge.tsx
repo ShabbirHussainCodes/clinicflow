@@ -15,12 +15,20 @@ const STYLES: Record<AppointmentStatus, { className: string; Icon: LucideIcon }>
   no_show: { className: "bg-violet-50 text-violet-700 ring-violet-700/20", Icon: UserX },
 };
 
+/** Patient-facing wording: "pending" means the time is reserved but not yet confirmed. */
+export const PATIENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
+  ...STATUS_LABELS,
+  pending: "Awaiting confirmation",
+};
+
 export function StatusBadge({
   status,
   className,
+  audience = "staff",
 }: {
   status: AppointmentStatus;
   className?: string;
+  audience?: "staff" | "patient";
 }) {
   const { className: tone, Icon } = STYLES[status];
   return (
@@ -32,7 +40,7 @@ export function StatusBadge({
       )}
     >
       <Icon className="size-3.5" aria-hidden="true" />
-      {STATUS_LABELS[status]}
+      {(audience === "patient" ? PATIENT_STATUS_LABELS : STATUS_LABELS)[status]}
     </span>
   );
 }

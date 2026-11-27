@@ -37,6 +37,9 @@ CLI flags below were checked against Supabase CLI 2.119 (`supabase <command> --h
 - [ ] `/admin` redirects to `/admin/login` when signed out; sign in works; dashboard shows the new booking
 - [ ] Confirm, then cancel the test booking; the slot becomes bookable again
 - [ ] Block a date in Schedule; the public calendar greys it out
+- [ ] Create a phone booking in Admin → Appointments → New appointment; it shows source and staff name, then cancel it
+- [ ] Open WhatsApp on a test appointment whose phone is a **staff test number**; do not send to patients
+- [ ] Every migration is applied: `npx supabase db push --dry-run` reports nothing pending (includes `20261128100000_staff_booking.sql`)
 - [ ] `POST /api/cron/dispatch-events` returns 503 (disabled) unless n8n is configured
 - [ ] Response headers include a CSP and HSTS; unauthenticated `…/rest/v1/appointments` returns a permission error
 - [ ] Sign-up is refused: `curl -X POST $SUPABASE_URL/auth/v1/signup …` returns `signup_disabled`

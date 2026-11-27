@@ -86,7 +86,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <HowItWorks />
+      <HowItWorks confirmationNote={text("{confirmation}")} />
 
       <section aria-labelledby="doctors-heading" className="py-16 sm:py-20 lg:py-24">
         <div className="container-page">

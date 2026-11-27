@@ -1,6 +1,6 @@
 # ClinicFlow Development Instructions
 
-Read `docs/START_HERE.md` and its linked architecture/design package before implementation. Read `docs/PROJECT_BRIEF.md` for the original baseline; the current owner direction is the flexible business foundation, independent-client deployments and staged handoff described in START_HERE. Distinguish existing features from planned work.
+Read `docs/START_HERE.md` and the documents it links before implementation. ClinicFlow is a reusable **clinic-only** website and appointment starter; each real clinic gets a separate repository and deployment. `docs/PROJECT_BRIEF.md` is the original brief, kept for history. Distinguish existing features from planned work.
 
 ## Working approach
 
@@ -8,10 +8,10 @@ Read `docs/START_HERE.md` and its linked architecture/design package before impl
 - Continue autonomously through implementation, testing and refinement.
 - Make sensible decisions when the brief leaves a small detail open.
 - Prioritize reliability, usability and visual quality over adding excessive features.
-- Use a separate feature branch.
+- Work on `main` only (owner decision). Do not create, switch or merge branches; if the current branch is not `main`, stop and tell the owner.
 - The owner reviews and commits in VS Code. Leave completed changes uncommitted and provide a suggested commit message.
 - Do not commit, push, create a pull request, merge or deploy unless the owner explicitly requests that action.
-- Implement one agreed phase from `docs/IMPLEMENTATION_PLAN.md` at a time.
+- Implement one agreed scope at a time, after the owner approves the plan.
 - Never commit credentials, tokens, `.env` files or real patient information.
 - Keep the project compatible with free tiers and local development.
 - Run linting, type checks, meaningful tests and a production build before completion.

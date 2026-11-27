@@ -24,6 +24,7 @@ describe.skipIf(!available)("privilege audit", () => {
     "recover_booking_attempt",
   ];
   const ADMIN_API = [
+    "admin_create_appointment",
     "admin_dashboard_summary",
     "admin_get_reschedule_slots",
     "admin_reschedule_appointment",

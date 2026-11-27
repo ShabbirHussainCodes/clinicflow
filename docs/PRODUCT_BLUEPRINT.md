@@ -1,10 +1,10 @@
-# Reusable business website foundation: product and system architecture
+# ClinicFlow: product and system architecture
 
-Status: implementation blueprint. See [START_HERE.md](START_HERE.md) for the existing baseline.
+Status: describes the current clinic-only starter (November 2026). See [START_HERE.md](START_HERE.md) for what is built.
 
 ## 1. Deployment model
 
-**One client, one independent application deployment.** Backend-enabled clients have their own database/project; a purely informational site need not provision an unused database. ClinicFlow's existing booking module continues to use a separate Supabase project and its single-clinic schema. The generic core must not depend on doctors or clinical records. See [BUSINESS_ADAPTATION.md](BUSINESS_ADAPTATION.md) for the core/profile/module split. Do not add tenant selection or cross-client dashboards merely to provide customization.
+**One clinic, one independent repository and deployment.** Each clinic has its own Supabase project with the single-clinic schema in `supabase/migrations`. Do not add tenant selection or cross-client dashboards.
 
 ```mermaid
 flowchart TD
@@ -56,7 +56,7 @@ Use public/anonymous credentials on the server for public RPCs; the authenticate
 
 ## 4. Data ownership and lifecycle
 
-For the existing healthcare appointment module, keep the existing tables: `clinics`, `doctors`, `services`, `doctor_services`, weekly availability/breaks/blocked dates, appointments/history, admin profiles and automation events.
+The database keeps these tables: `clinics`, `doctors`, `services`, `doctor_services`, weekly availability/breaks/blocked dates, appointments/history, admin profiles and automation events.
 
 - **Operational source of truth:** database. The staff schedule screen owns working hours after initialization. Booking availability always comes from the database engine.
 - **Editorial source of truth for v1:** validated files shipped with the client project. Updating them requires a reviewed deployment.
@@ -66,22 +66,22 @@ For the existing healthcare appointment module, keep the existing tables: `clini
 
 Stable slugs join services, doctors and local image assets. Generate database IDs on import and resolve relationships through validated slugs. Do not reuse another client's UUIDs or patient identifiers.
 
-## 5. Healthcare appointment module: booking contract
+## 5. Booking contract
 
 The appointment journey remains service → doctor → date/time → contact details → review → saved reference. Valid deep links can skip answered steps, but must recheck availability.
 
 1. Load service/doctor options and clinic timezone.
 2. Fetch offered dates and times from the existing slot RPCs.
 3. Validate name, normalized phone, optional contact fields and contact consent.
-4. Validate again on the server. Use a request identity for recovery from an uncertain response (planned below).
+4. Validate again on the server. A booking attempt ID makes an uncertain response safe to retry (below).
 5. Inside the transaction, enforce limits, current availability and no overlaps, then write appointment/history/outbox together.
 6. Return the existing reference. Pending means reserved for staff confirmation; it does not mean a call/email was delivered.
 
 The slot, per-phone cap and consent rules must hold for direct RPC callers as well as the website. Keep phone-before-doctor locks consistent across booking paths; keep the exclusion constraint as the last overlap guard.
 
-### Planned lost-response recovery
+### Lost-response recovery (implemented)
 
-Current code explains uncertainty but cannot safely recover the same submission automatically. Implement this before real-client launch:
+Implemented in `supabase/migrations/20261127130000_booking_attempts.sql`, `src/lib/booking-attempt.ts` and the booking wizard; staff booking reuses the same mechanism. The contract:
 
 - Generate a high-entropy attempt ID for a finalized booking submission. Retain the attempt ID for retry in the current browser session; do not persist patient details in browser storage.
 - Bind the ID to the canonical normalized request. Compute the fingerprint in trusted code; never trust a fingerprint supplied by the browser.
@@ -99,6 +99,10 @@ Specify an explicit RPC migration strategy: avoid ambiguous overloaded functions
 
 Login → today/upcoming appointments → detail → confirm/reschedule/cancel/complete/no-show. Schedule changes affect the same public availability engine. Rescheduling preserves the reference and records the old/new time.
 
+**Staff booking (phone / walk-in).** `/admin/appointments/new` calls `admin_create_appointment`, which requires an active administrator, uses the same slot function as online booking, takes an attempt ID (a double click or retry returns the same appointment), stores `source = phone | walk_in`, starts in the status the staff member chose (`pending` or `confirmed`) and records the staff member in the history. The per-phone cap applies to the public form only.
+
+**Open WhatsApp.** The appointment page builds a `wa.me` link with a message for the appointment's real status (reserved, confirmed, moved, cancelled). Staff review and send it in WhatsApp themselves; opening it changes nothing in ClinicFlow. It never includes the reason for visit, notes or anything medical.
+
 The current product has one active-admin role. Do not imply that receptionist and doctor permissions differ until role-specific authorization exists. Create individual staff accounts; never distribute one shared developer login. Staff content editing and uploads are later features, not a prerequisite for the first client.
 
 ## 7. Notifications and operational truth
@@ -107,15 +111,13 @@ Booking works when notifications are disabled. Contact copy must describe the co
 
 Keep at-least-once event delivery, stable event IDs and consumer deduplication. Stale reminders are discarded and rechecked before sending. The consumer must reconcile cancellation/rescheduling events because a request already in flight cannot be recalled.
 
-Before enabling automation, verify that worst-case batch work fits the hosting request timeout and claim lease. The current default of up to 25 sequential requests with a 10-second sender timeout can exceed a 120-second lease and a 60-second route budget. Choose a bounded execution model, leave time for bookkeeping, and test timeout/crash/reclaim behavior. Do not promise exactly-once delivery.
+The dispatcher is bounded (batch of 10, 8-second send timeout, 45-second budget with a reserve, 120-second claim lease with claim tokens), so one run fits the route timeout. Do not promise exactly-once delivery.
 
-## 8. Business profiles, client variations and explicit boundaries
+## 8. Client variations and explicit boundaries
 
-A clinic, hospital website and unrelated service business share navigation, identity, responsive layout, editorial sections and contact presentation. They do not necessarily share data models or business rules. Support variation through typed profile configuration and explicit modules, not a city/client-name condition or a blanket find-and-replace of medical terminology. Current booking behavior remains a healthcare module; other workflows must be scoped and implemented before being offered. A module listed in the design is not automatically available in the product.
+Normal configuration per clinic: name, logo, palette, photos, doctors, qualifications, services, schedules, contact details, section visibility, approved wording and the confirmation note. Keep pending-confirmation as the default for online bookings.
 
-Support normal configuration changes: names, photos, doctors, qualifications, services, schedules, brand palette, contact information, section visibility and approved copy. Keep pending-confirmation as the initial booking policy.
-
-Treat these as separate feature scopes: instant confirmation, walk-in queue, multiple locations, shared doctors across clinics, deposits/payments, insurance processing, patient accounts, clinical records, billing, multilingual content, OTP verification and external calendar synchronization. Do not implement these with scattered `if (clinicName === ...)` checks.
+Separate feature scopes (not a name change): instant confirmation of online bookings, walk-in queue, multiple branches, deposits/payments, insurance, patient accounts, clinical records, billing, multilingual content, OTP verification and calendar synchronisation. Never implement these with `if (clinicName === ...)` checks.
 
 ## 9. Maintaining the starter
 

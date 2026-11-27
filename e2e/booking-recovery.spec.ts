@@ -125,6 +125,99 @@ test.describe("booking recovery after a lost response", () => {
   });
 });
 
+test.describe("booking recovery guidance", () => {
+  test("an unreachable booking system is explained, and checking again books exactly once", async ({
+    page,
+  }) => {
+    const phone = uniquePhone();
+    await reachReview(page, phone);
+    let failures = 0;
+    await page.route("**/book**", async (route) => {
+      const request = route.request();
+      if (request.method() !== "POST" || !request.postData()?.includes("attemptId")) {
+        return route.continue();
+      }
+      if (failures < 2) {
+        failures += 1;
+        return route.fulfill({ status: 503, body: "Service unavailable" });
+      }
+      await new Promise((resolve) => setTimeout(resolve, 800)); // long enough to see "Checking…"
+      return route.continue();
+    });
+
+    await page.getByTestId("step-next").click();
+    const alert = page.getByTestId("submit-error");
+    await expect(alert).toContainText("We couldn't confirm your booking yet");
+    await expect(alert.getByRole("link", { name: /\+91/ })).toBeVisible();
+
+    await page.getByTestId("step-next").click();
+    await expect(alert).toContainText("We still can't reach the booking system");
+    await expect(alert).toContainText("Please call the clinic to check before booking again");
+    expect(await appointmentsFor(phone)).toHaveLength(0);
+
+    const retry = page.getByTestId("step-next");
+    await retry.click();
+    await expect(retry).toHaveText(/Checking…/);
+    await expect(page).toHaveURL(/\/book\/confirmation\/CF-/);
+    expect(await appointmentsFor(phone)).toHaveLength(1);
+  });
+
+  test("changing the time after a lost response shows the saved booking instead of booking again", async ({
+    page,
+  }) => {
+    const phone = uniquePhone();
+    await reachReview(page, phone);
+    await loseFirstBookingResponse(page);
+    await page.getByTestId("step-next").click();
+    await expect(page.getByTestId("submit-error")).toContainText(
+      "We couldn't confirm your booking yet",
+    );
+    const saved = await appointmentsFor(phone);
+    expect(saved).toHaveLength(1);
+
+    // The patient goes back and picks another time with the same, still unresolved, attempt.
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(page.getByTestId("step-heading")).toHaveText("Pick a date and time");
+    const otherSlot = page.locator('input[name="slot"]:not(:checked)').first();
+    await otherSlot.check({ force: true });
+    await page.getByTestId("step-next").click();
+    await page.getByTestId("step-next").click();
+    await expect(page.getByTestId("step-heading")).toHaveText("Review and confirm");
+    await page.getByTestId("step-next").click();
+
+    const alert = page.getByTestId("submit-error");
+    await expect(alert).toContainText(`already saved as booking ${saved[0]!.reference}`);
+    await expect(
+      alert.getByRole("link", { name: `View booking ${saved[0]!.reference}` }),
+    ).toBeVisible();
+    expect(await appointmentsFor(phone)).toHaveLength(1);
+  });
+
+  test("an attempt too old to check sends the patient to the clinic before booking again", async ({
+    page,
+  }) => {
+    await gotoHydrated(page, booking);
+    await page.evaluate(() => {
+      sessionStorage.setItem(
+        "clinicflow:booking-attempt",
+        JSON.stringify({
+          id: "4f8c2a7e-1b3d-4c5e-9f60-718293a4b5c6",
+          createdAt: Date.now() - 24 * 60 * 60 * 1000,
+        }),
+      );
+    });
+    await page.reload();
+    const notice = page.getByTestId("recovery-notice");
+    await expect(notice).toContainText("We can't check your earlier request any more");
+    await expect(notice.getByRole("link", { name: /\+91/ })).toBeVisible();
+    // The old ID is dropped, so it is never sent again.
+    expect(
+      await page.evaluate(() => sessionStorage.getItem("clinicflow:booking-attempt")),
+    ).toBeNull();
+  });
+});
+
 test.describe("public opening status", () => {
   test("a clinic-wide closure shows the clinic as closed without revealing the staff note", async ({
     page,

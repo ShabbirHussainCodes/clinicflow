@@ -96,7 +96,9 @@ test.describe("mobile layouts", () => {
     await page.waitForTimeout(3200);
     await page.getByTestId("step-next").click();
 
-    await expect(page.getByTestId("confirmation-heading")).toHaveText("Your appointment is reserved");
+    await expect(page.getByTestId("confirmation-heading")).toHaveText(
+      "Your appointment is reserved",
+    );
     await expectNoHorizontalScroll(page, "confirmation");
     const reference = (await page.getByTestId("booking-reference").textContent())?.trim() ?? "";
     const { data } = await serviceClient()
@@ -128,5 +130,17 @@ test.describe("mobile layouts", () => {
 
     await gotoHydrated(page, "/admin/schedule");
     await expectNoHorizontalScroll(page, "schedule");
+
+    // Each day is a one-line summary that opens for editing.
+    const monday = page.getByTestId("day-summary-1");
+    await expect(monday).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByTestId("day-toggle-1")).toBeHidden();
+    await monday.click();
+    await expect(monday).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByTestId("day-toggle-1")).toBeVisible();
+
+    await gotoHydrated(page, "/admin/appointments/new");
+    await expectNoHorizontalScroll(page, "new appointment");
+    await expect(page.getByTestId("staff-submit")).toBeInViewport();
   });
 });
