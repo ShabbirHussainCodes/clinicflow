@@ -33,7 +33,7 @@ export default async function PublicLayout({ children }: { children: React.React
 
   const status = getOpenStatus({
     rows: catalog.hoursByDay,
-    closures: catalog.holidays,
+    closures: catalog.closures,
     timeZone: clinic.timezone,
     now: new Date(nowMs()),
   });

@@ -19,7 +19,13 @@ import {
 
 const available = await dbAvailable();
 
-type Event = { id: string; event_type: string; payload: Record<string, any>; attempts: number };
+type Event = {
+  id: string;
+  event_type: string;
+  payload: Record<string, any>;
+  attempts: number;
+  claim_token: string;
+};
 
 describe.skipIf(!available)("automation event outbox", () => {
   let f: Fixture;
@@ -41,7 +47,8 @@ describe.skipIf(!available)("automation event outbox", () => {
     );
     await pool.query(
       `update automation_events
-          set status = 'pending', locked_until = null, attempts = greatest(attempts - 1, 0)
+          set status = 'pending', locked_until = null, claim_token = null,
+              attempts = greatest(attempts - 1, 0)
         where status = 'processing' and last_attempt_at >= $1::timestamptz
           and coalesce(payload #>> '{data,patient,name}', '') not like 'DBTEST%'`,
       [startedAt],
@@ -228,13 +235,19 @@ describe.skipIf(!available)("automation event outbox", () => {
       const reminder = (await eventsFor(appt.reference)).find(
         (e) => e.event_type === "appointment.reminder_due",
       )!;
-      expect(await claimMine([reminder.id])).toHaveLength(1);
+      const [claimed] = await claimMine([reminder.id]);
+      expect(claimed).toBeDefined();
       await pool.query("update appointments set status = 'cancelled' where id = $1", [appt.id]);
       expect(
         (await one("select status from automation_events where id = $1", [reminder.id])).status,
       ).toBe("discarded");
       expect(
-        (await one("select public.prepare_automation_event($1) as ready", [reminder.id])).ready,
+        (
+          await one("select public.prepare_automation_event($1, $2) as ready", [
+            reminder.id,
+            claimed!.claim_token,
+          ])
+        ).ready,
       ).toBe(false);
       expect(await claimMine([reminder.id])).toHaveLength(0);
       const retried = await asRole("authenticated", adminId, (c) =>
@@ -252,18 +265,22 @@ describe.skipIf(!available)("automation event outbox", () => {
       const reminder = (await eventsFor(appt.reference)).find(
         (e) => e.event_type === "appointment.reminder_due",
       )!;
-      expect(await claimMine([reminder.id])).toHaveLength(1);
-      expect(
-        (await one("select public.prepare_automation_event($1) as ready", [reminder.id])).ready,
-      ).toBe(true);
+      const [claimed] = await claimMine([reminder.id]);
+      expect(claimed).toBeDefined();
+      const prepare = async () =>
+        (
+          await one("select public.prepare_automation_event($1, $2) as ready", [
+            reminder.id,
+            claimed!.claim_token,
+          ])
+        ).ready;
+      expect(await prepare()).toBe(true);
       // Simulate a stale queued snapshot independently of the appointment trigger.
       await pool.query(
         `update automation_events set payload = jsonb_set(payload, '{data,appointment,start_at}', to_jsonb((now() - interval '1 hour')::text)) where id = $1`,
         [reminder.id],
       );
-      expect(
-        (await one("select public.prepare_automation_event($1) as ready", [reminder.id])).ready,
-      ).toBe(false);
+      expect(await prepare()).toBe(false);
       expect(
         (await one("select status from automation_events where id = $1", [reminder.id])).status,
       ).toBe("discarded");
@@ -320,12 +337,26 @@ describe.skipIf(!available)("automation event outbox", () => {
     it("marks delivered events complete, and only processing ones", async () => {
       const { reference } = await createBooking(26, "10:00");
       const [event] = await eventsFor(reference);
-      await pool.query(`select public.complete_automation_event($1)`, [event!.id]); // not claimed: ignored
+      // Not claimed: ignored.
+      expect(
+        (
+          await one(`select public.complete_automation_event($1, gen_random_uuid()) as done`, [
+            event!.id,
+          ])
+        ).done,
+      ).toBe(false);
       expect(
         (await one(`select status from automation_events where id = $1`, [event!.id])).status,
       ).toBe("pending");
-      await claimMine([event!.id]);
-      await pool.query(`select public.complete_automation_event($1)`, [event!.id]);
+      const [claimed] = await claimMine([event!.id]);
+      expect(
+        (
+          await one(`select public.complete_automation_event($1, $2) as done`, [
+            event!.id,
+            claimed!.claim_token,
+          ])
+        ).done,
+      ).toBe(true);
       expect(
         await one(
           `select status, delivered_at is not null as stamped, last_error from automation_events where id = $1`,
@@ -349,7 +380,10 @@ describe.skipIf(!available)("automation event outbox", () => {
         ]);
         const claimed = await claimMine([event!.id]);
         expect(claimed[0]?.attempts).toBe(attempt);
-        await pool.query(`select public.fail_automation_event($1, 'HTTP 500', 3)`, [event!.id]);
+        await pool.query(`select public.fail_automation_event($1, $2, 'HTTP 500', 3)`, [
+          event!.id,
+          claimed[0]!.claim_token,
+        ]);
         const row = await one<{ status: string; wait: number; last_error: string }>(
           `select status, extract(epoch from (next_attempt_at - now()))::int as wait, last_error from automation_events where id = $1`,
           [event!.id],
@@ -375,9 +409,10 @@ describe.skipIf(!available)("automation event outbox", () => {
     it("truncates stored error text so a misbehaving endpoint cannot bloat the table", async () => {
       const { reference } = await createBooking(26, "11:00");
       const [event] = await eventsFor(reference);
-      await claimMine([event!.id]);
-      await pool.query(`select public.fail_automation_event($1, $2, 8)`, [
+      const [claimed] = await claimMine([event!.id]);
+      await pool.query(`select public.fail_automation_event($1, $2, $3, 8)`, [
         event!.id,
+        claimed!.claim_token,
         "x".repeat(5000),
       ]);
       expect(
@@ -388,6 +423,77 @@ describe.skipIf(!available)("automation event outbox", () => {
           )
         ).n,
       ).toBe(500);
+    });
+
+    it("ignores a stale dispatcher's bookkeeping after its events were reclaimed", async () => {
+      const { reference } = await createBooking(29, "09:00");
+      const [event] = await eventsFor(reference);
+      const [stale] = await claimMine([event!.id]);
+      // The first dispatcher stalls past its lease; a second run takes the event over.
+      await pool.query(
+        `update automation_events set locked_until = now() - interval '1 second' where id = $1`,
+        [event!.id],
+      );
+      const [owner] = await claimMine([event!.id]);
+      expect(owner?.claim_token).not.toBe(stale?.claim_token);
+
+      const call = async (sql: string, token: string) =>
+        (await one<{ r: boolean }>(sql, [event!.id, token])).r;
+      expect(
+        await call(`select public.prepare_automation_event($1, $2) as r`, stale!.claim_token),
+      ).toBe(false);
+      expect(
+        await call(`select public.complete_automation_event($1, $2) as r`, stale!.claim_token),
+      ).toBe(false);
+      expect(
+        await call(
+          `select public.fail_automation_event($1, $2, 'late', 8) as r`,
+          stale!.claim_token,
+        ),
+      ).toBe(false);
+      expect(
+        await call(`select public.release_automation_event($1, $2) as r`, stale!.claim_token),
+      ).toBe(false);
+      expect(
+        await one(`select status, last_error from automation_events where id = $1`, [event!.id]),
+      ).toEqual({ status: "processing", last_error: null });
+
+      expect(
+        await call(`select public.complete_automation_event($1, $2) as r`, owner!.claim_token),
+      ).toBe(true);
+      expect(
+        await one(`select status, claim_token from automation_events where id = $1`, [event!.id]),
+      ).toEqual({ status: "delivered", claim_token: null });
+    });
+
+    it("releases an unstarted event back to the queue without counting an attempt", async () => {
+      const { reference } = await createBooking(29, "09:30");
+      const [event] = await eventsFor(reference);
+      const [claimed] = await claimMine([event!.id]);
+      expect(claimed?.attempts).toBe(1);
+      expect(
+        (
+          await one<{ r: boolean }>(`select public.release_automation_event($1, $2) as r`, [
+            event!.id,
+            claimed!.claim_token,
+          ])
+        ).r,
+      ).toBe(true);
+      expect(
+        await one(
+          `select status, attempts, locked_until, claim_token, next_attempt_at <= now() as due
+             from automation_events where id = $1`,
+          [event!.id],
+        ),
+      ).toEqual({
+        status: "pending",
+        attempts: 0,
+        locked_until: null,
+        claim_token: null,
+        due: true,
+      });
+      const [again] = await claimMine([event!.id]);
+      expect(again?.attempts).toBe(1);
     });
 
     it("never hands the same event to two concurrent dispatchers", async () => {

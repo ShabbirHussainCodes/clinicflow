@@ -35,6 +35,8 @@ More: [services](docs/screenshots/services-desktop.png) · [doctors](docs/screen
 - Multistep booking: service → doctor → date and time → details → review → confirmation
 - Only real, open slots are shown (doctor hours, breaks, holidays, existing bookings, minimum notice)
 - Field-level validation, clear messages, and recovery if a slot is taken while reviewing
+- Safe retry after a lost connection: "Check again" (or a page reload) finds the booking that was already saved,
+  and never creates a second one
 - Confirmation page with a non-guessable booking reference, directions, next steps, calendar (.ics) download
 
 **Clinic staff**
@@ -51,7 +53,7 @@ More: [services](docs/screenshots/services-desktop.png) · [doctors](docs/screen
 - Double-booking is impossible: an exclusion constraint in PostgreSQL is the final guard, backed by a
   per-doctor lock and a recheck at submission (proven by concurrency tests)
 - Row Level Security on every table; the browser never receives any Supabase key
-- Automation outbox for a future n8n integration: works fully without n8n
+- Automation outbox for a future n8n integration: works fully without n8n; each dispatcher run is time-bounded
 - Accessible (WCAG 2.1 AA checks in CI), responsive, reduced-motion aware, no remote fonts or images
 
 ## Architecture in brief

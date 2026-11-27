@@ -13,6 +13,7 @@ describe("logger", () => {
       patientPhone: "+919876543210",
       email: "priya@example.com",
       visitReason: "private",
+      attemptId: "0b0c7f86-2a8f-4f3c-9d55-2d2f5e8c1a11",
       count: 3,
     });
     const line = JSON.parse(String(spy.mock.calls[0]?.[0])) as Record<string, unknown>;
@@ -24,9 +25,11 @@ describe("logger", () => {
       patientPhone: "[redacted]",
       email: "[redacted]",
       visitReason: "[redacted]",
+      attemptId: "[redacted]",
       count: 3,
     });
     expect(JSON.stringify(line)).not.toContain("Priya");
+    expect(JSON.stringify(line)).not.toContain("0b0c7f86");
     expect(JSON.stringify(line)).not.toContain("9876543210");
   });
 

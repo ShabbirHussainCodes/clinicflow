@@ -50,6 +50,14 @@ a transaction holding a per-phone lock followed by a per-doctor lock; (3) the `a
 any overlapping pending/confirmed rows even if everything above were bypassed. Direct concurrent inserts lose with SQLSTATE
 `23P01` or `40P01` (deadlock victim); the booking function serializes the common competing booking paths with a consistent lock order; changes to locking must be covered by concurrency tests.
 
+Lost-response recovery: the booking wizard creates a random attempt ID when the patient confirms and keeps it (only the ID and
+its creation time, never patient details) in that tab's `sessionStorage`. The server action calls `book_appointment_attempt`,
+which locks the attempt before the phone and doctor locks and records the attempt → appointment mapping in the same transaction.
+If the response is lost, "Check again" resends the same ID and receives the original reference; after a reload the wizard asks
+`recover_booking_attempt` whether the attempt saved a booking. A retry of an attempt that already has an outcome skips the
+creation rate limit, so a saved booking cannot stay hidden behind it. See `src/lib/booking-attempt.ts` and
+`supabase/migrations/20261127130000_booking_attempts.sql`.
+
 ## Time
 
 Instants are `timestamptz`; wall-clock hours are `time` interpreted in `clinics.timezone`. "Calendar dates" are

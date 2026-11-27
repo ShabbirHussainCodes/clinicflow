@@ -15,12 +15,20 @@ Sandboxes without Playwright's browser download: `E2E_CHROMIUM_PATH=/path/to/chr
 Slot rules (hours, split shifts, breaks, blocks, window, min-notice, long services, timezone, inactive/unlinked); booking validation; **25 simultaneous
 requests for one slot yield exactly one booking**; mixed-length overlapping races never overlap; raw inserts are stopped by the constraint; status
 transition matrix equals the TypeScript table; history and actors; reschedule rules; search (wildcard/phone-text escaping); atomic schedule replacement;
-RLS/grant audit; outbox payload, events, reminders (idempotent), claim/lock/backoff/dead/retry/purge, concurrent dispatchers.
+RLS/grant audit; outbox payload, events, reminders (idempotent), claim/lock/backoff/dead/retry/purge, concurrent dispatchers,
+claim tokens (a stale run's bookkeeping is refused) and release of unstarted events. Booking attempts (`tests/db/booking-attempts.test.ts`):
+replay returns the original reference, 20 concurrent retries create one appointment/history entry/event, normalised equivalents
+replay, changed details are rejected, failed or rolled-back bookings leave no mapping, recovery waits for an in-flight booking,
+expiry answers `expired`, only digests are stored and visitors cannot read the mapping table. Public closures (`tests/db/closures.test.ts`):
+clinic-wide `unavailable` blocks are included without staff notes, doctor leave and past closures are not.
 They create throw-away fixtures and clean up (including side effects of global outbox functions); they are intended for the local database.
 
 ## Browser tests
 
-Patient: full booking with persistence and outbox check, deep links, slot taken during review, 404s. Admin: auth (anonymous redirect, wrong password, a real
+Patient: full booking with persistence and outbox check, deep links, slot taken during review, 404s. Recovery (`e2e/booking-recovery.spec.ts`):
+the response is dropped after the server commits, then "Check again" and a page reload both recover the same reference with exactly one
+appointment; a request that never reached the server is reported as not booked; a clinic-wide closure today shows "Closed now" without
+the staff note, while a doctor's leave does not change the status. Admin: auth (anonymous redirect, wrong password, a real
 non-admin account, sign-out, open-redirect), search/filter, confirm → cancel with confirmation, reschedule, notes, blocked dates, breaks, weekly hours, overlap error.
 Accessibility: axe WCAG A/AA on all public and admin pages and every booking step, keyboard calendar, skip link, reduced motion. Public site (`e2e/public-site.spec.ts`): clinic identity in the header, open/closed status and hours table, per-doctor booking links, FAQ, navigation, no horizontal scroll at 320 to 1440 px.
 Mobile (Pixel 7): no horizontal scroll, menus, the pinned Call and Book bar, touch targets, a complete booking, admin on a phone. Automation: dispatcher against a local webhook receiver.

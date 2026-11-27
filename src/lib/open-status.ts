@@ -32,7 +32,8 @@ function minutesNowInZone(now: Date, timeZone: string): number {
 
 /**
  * Whether the clinic (that is, at least one doctor) is in right now, in the clinic's own timezone,
- * and when that next changes. Clinic-wide closures (holidays) count as closed. Returns null when
+ * and when that next changes. Every clinic-wide closure (holiday or other block) counts as closed;
+ * a single doctor's leave does not. Returns null when
  * the clinic has no published hours in the next two weeks, so the page simply shows nothing.
  */
 export function getOpenStatus({

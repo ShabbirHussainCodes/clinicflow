@@ -9,7 +9,7 @@ import {
   type SummaryLine,
   type WeeklyWindow,
 } from "@/lib/availability-summary";
-import { todayInZone } from "@/lib/datetime";
+import { publicClosuresFrom, type PublicClosure } from "@/lib/closures";
 import { logger } from "@/lib/logger";
 import { doctorPhoto } from "@/lib/public-images";
 import { createPublicClient } from "@/lib/supabase/clients";
@@ -26,12 +26,7 @@ export interface Doctor extends DoctorRow {
   photoUrl: string | null;
 }
 
-export interface Holiday {
-  id: string;
-  startDate: string;
-  endDate: string;
-  reason: string;
-}
+export type { PublicClosure };
 
 export interface Catalog {
   clinic: Clinic;
@@ -43,7 +38,11 @@ export interface Catalog {
   hoursByDay: ClinicHoursRow[];
   /** Number of weekdays on which at least one doctor is in clinic. */
   openDaysPerWeek: number;
-  holidays: Holiday[];
+  /**
+   * Every upcoming clinic-wide closure (holidays and other clinic-wide blocks), oldest first.
+   * Staff notes are never included; individual doctors' leave is not a clinic closure.
+   */
+  closures: PublicClosure[];
   /** Doctors offering a given service, in display order. */
   doctorsForService: (serviceId: string) => Doctor[];
 }
@@ -62,14 +61,15 @@ export class CatalogUnavailableError extends Error {
 export const getCatalog = cache(async (): Promise<Catalog> => {
   const supabase = createPublicClient();
 
-  const [clinicRes, servicesRes, doctorsRes, linksRes, availabilityRes, holidaysRes] =
+  const [clinicRes, servicesRes, doctorsRes, linksRes, availabilityRes, closuresRes] =
     await Promise.all([
       supabase.from("clinics").select("*").limit(1).maybeSingle(),
       supabase.from("services").select("*").eq("is_active", true).order("display_order"),
       supabase.from("doctors").select("*").eq("is_active", true).order("display_order"),
       supabase.from("doctor_services").select("doctor_id, service_id"),
       supabase.from("doctor_availability").select("doctor_id, weekday, start_time, end_time"),
-      supabase.from("blocked_dates").select("id, start_date, end_date, reason"),
+      // Sanitised through a function: the table itself exposes only holidays to visitors.
+      supabase.rpc("get_public_closures"),
     ]);
 
   const failure =
@@ -78,7 +78,7 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
     doctorsRes.error ??
     linksRes.error ??
     availabilityRes.error ??
-    holidaysRes.error;
+    closuresRes.error;
   if (failure) {
     logger.error("catalog.query_failed", failure);
     throw new CatalogUnavailableError("Could not load clinic information.", { cause: failure });
@@ -92,7 +92,6 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
   const doctorRows = doctorsRes.data ?? [];
   const links = linksRes.data ?? [];
   const availabilityRows = availabilityRes.data ?? [];
-  const holidayRows = holidaysRes.data ?? [];
   const activeServiceIds = new Set(services.map((service) => service.id));
 
   const windowsByDoctor = new Map<string, WeeklyWindow[]>();
@@ -114,17 +113,7 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
   const activeDoctorIds = new Set(doctors.map((doctor) => doctor.id));
   const clinicWindows = availabilityRows.filter((row) => activeDoctorIds.has(row.doctor_id));
 
-  const today = todayInZone(clinic.timezone);
-  const holidays: Holiday[] = holidayRows
-    .filter((holiday) => holiday.end_date >= today)
-    .map((holiday) => ({
-      id: holiday.id,
-      startDate: holiday.start_date,
-      endDate: holiday.end_date,
-      reason: holiday.reason,
-    }))
-    .sort((a, b) => a.startDate.localeCompare(b.startDate))
-    .slice(0, 5);
+  const closures = publicClosuresFrom(closuresRes.data ?? []);
 
   const hoursRows = computeClinicHours(clinicWindows);
 
@@ -135,7 +124,7 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
     clinicHours: summarizeClinicHours(hoursRows),
     hoursByDay: hoursRows,
     openDaysPerWeek: hoursRows.filter((row) => row.ranges.length > 0).length,
-    holidays,
+    closures,
     doctorsForService: (serviceId: string) =>
       doctors.filter((doctor) => doctor.serviceIds.includes(serviceId)),
   };

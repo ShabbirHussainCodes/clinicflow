@@ -14,6 +14,7 @@ function event(id: string, attempts = 1): ClaimedEvent {
     event_type: "appointment.created",
     payload: { id, type: "appointment.created" },
     attempts,
+    claim_token: `token-${id}`,
   };
 }
 
@@ -23,20 +24,35 @@ function fakeStore(events: ClaimedEvent[]) {
     failed: [] as { id: string; error: string; max: number }[],
     leads: [] as number[],
     purges: [] as number[],
+    released: [] as string[],
+    claims: [] as { limit: number; lockSeconds: number }[],
   };
   const store: EventStore = {
     enqueueReminders: async (lead) => {
       calls.leads.push(lead);
       return 2;
     },
-    claim: async () => events,
+    claim: async (limit, lockSeconds) => {
+      calls.claims.push({ limit, lockSeconds });
+      return events;
+    },
     prepare: async () => true,
-    complete: async (id) => void calls.completed.push(id),
+    complete: async (e) => {
+      calls.completed.push(e.id);
+      return true;
+    },
+    release: async (e) => {
+      calls.released.push(e.id);
+      return true;
+    },
     purgeDelivered: async (days) => {
       calls.purges.push(days);
       return 3;
     },
-    fail: async (id, error, max) => void calls.failed.push({ id, error, max }),
+    fail: async (e, error, max) => {
+      calls.failed.push({ id: e.id, error, max });
+      return true;
+    },
   };
   return { store, calls };
 }
@@ -56,6 +72,9 @@ describe("dispatchBatch", () => {
       failed: 0,
       purged: 3,
       skipped: 0,
+      released: 0,
+      ownershipLost: 0,
+      incomplete: false,
     });
     expect(calls.purges).toEqual([30]);
     expect(calls.completed).toEqual(["a", "b"]);
@@ -90,7 +109,7 @@ describe("dispatchBatch", () => {
   it("does not send a reminder invalidated after the batch was claimed", async () => {
     const reminder = { ...event("stale"), event_type: "appointment.reminder_due" };
     const { store, calls } = fakeStore([reminder, event("live")]);
-    store.prepare = async (id) => id !== "stale";
+    store.prepare = async (e) => e.id !== "stale";
     const send = vi.fn(async () => ({ ok: true as const }));
     const summary = await dispatchBatch({ store, send, reminderLeadHours: 24 });
     expect(send).toHaveBeenCalledTimes(1);
@@ -198,5 +217,94 @@ describe("createWebhookSender", () => {
       ok: false,
       error: "network error",
     });
+  });
+});
+
+describe("dispatchBatch time budget", () => {
+  function clock(start = 1_000_000) {
+    let current = start;
+    return {
+      now: () => current,
+      advance: (ms: number) => {
+        current += ms;
+      },
+    };
+  }
+
+  it("claims a bounded batch with a lease far longer than the run", async () => {
+    const { store, calls } = fakeStore([event("a")]);
+    await dispatchBatch({ store, send: async () => ({ ok: true }), reminderLeadHours: 24 });
+    expect(calls.claims).toEqual([{ limit: 10, lockSeconds: 120 }]);
+  });
+
+  it("stops starting requests before the budget ends and releases the rest for the next run", async () => {
+    const events = Array.from({ length: 10 }, (_, index) => event(`e${index}`));
+    const { store, calls } = fakeStore(events);
+    const time = clock();
+    // Every request hangs until the sender's own 8-second timeout.
+    const send = vi.fn(async () => {
+      time.advance(8_000);
+      return { ok: false as const, error: "timeout" };
+    });
+    const summary = await dispatchBatch({
+      store,
+      send,
+      reminderLeadHours: 24,
+      now: time.now,
+    });
+    // Requests start at 0, 8, 16, 24 and 32 s; one starting at 40 s could end after 45 s.
+    expect(send).toHaveBeenCalledTimes(5);
+    expect(summary).toMatchObject({
+      claimed: 10,
+      failed: 5,
+      released: 5,
+      incomplete: true,
+      ownershipLost: 0,
+    });
+    expect(calls.released).toEqual(["e5", "e6", "e7", "e8", "e9"]);
+    expect(calls.failed.map((item) => item.id)).toEqual(["e0", "e1", "e2", "e3", "e4"]);
+    // Worst case: 40 s of requests plus bookkeeping stays inside the 60 s route limit.
+    expect(time.now() - 1_000_000).toBeLessThanOrEqual(45_000);
+  });
+
+  it("does not claim anything when enqueueing already used the budget", async () => {
+    const { store, calls } = fakeStore([event("a")]);
+    const time = clock();
+    store.enqueueReminders = async () => {
+      time.advance(40_000);
+      return 0;
+    };
+    const summary = await dispatchBatch({
+      store,
+      send: async () => ({ ok: true }),
+      reminderLeadHours: 24,
+      now: time.now,
+    });
+    expect(calls.claims).toEqual([]);
+    expect(summary).toMatchObject({ claimed: 0, incomplete: true });
+  });
+
+  it("reports when another run took over an event before its result was recorded", async () => {
+    const { store } = fakeStore([event("a"), event("b")]);
+    store.complete = async (e) => e.id !== "a";
+    const summary = await dispatchBatch({
+      store,
+      send: async () => ({ ok: true }),
+      reminderLeadHours: 24,
+    });
+    expect(summary).toMatchObject({ delivered: 2, ownershipLost: 1, incomplete: false });
+  });
+
+  it("refuses a configuration whose budget could outlive the claim lease", async () => {
+    const { store } = fakeStore([]);
+    await expect(
+      dispatchBatch({
+        store,
+        send: async () => ({ ok: true }),
+        reminderLeadHours: 24,
+        budgetMs: 110_000,
+        lockSeconds: 120,
+      }),
+    ).rejects.toThrow(/inside the claim lease/);
   });
 });

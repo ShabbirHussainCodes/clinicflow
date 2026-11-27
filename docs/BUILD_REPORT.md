@@ -1,5 +1,33 @@
 # Build report
 
+## Phase 0 + Phase 1 (release-critical reliability) — 27 November 2026
+
+Branch `main` (owner works on `main` only). Base: `cec1896` (docs package) on top of `b0bf2b8` (earlier reliability fixes, verified present and not repeated). All changes are uncommitted for owner review. Only the local Docker Supabase stack (`clinicflow`, 127.0.0.1:54322) with fictional demo/test data was used; the three new migrations were applied with `npx supabase migration up --local` (no reset). No hosted service, real message or credential was touched.
+
+**Phase 0 baseline (before any change):** lint and typecheck clean; unit **133 passed**; database **81 passed**; browser (production build, desktop + mobile) **51 passed**.
+
+**1A — lost-response booking recovery**
+
+- Migration `20261127130000_booking_attempts.sql`: private `app_private.booking_attempts` (SHA-256 digests of the attempt ID and of the normalised request, appointment id, 24 h validity); `book_appointment_attempt` (lock order attempt → phone → doctor; replay returns the original reference, changed details → `attempt_mismatch`, expired → `attempt_expired`; mapping written in the same transaction as the appointment); `recover_booking_attempt` (waits on the attempt lock, answers found/not_found/expired). `book_appointment` keeps its signature and rules (now a wrapper over the shared implementation).
+- Server action: requires `attemptId`; a retry of an attempt that already has an outcome skips the creation rate limit; an unreachable database answer is reported as `uncertain` (never "failed"); `attempt_mismatch` shows the earlier saved reference. New `checkEarlierBooking` action (60 lookups/hour/IP).
+- Wizard: attempt ID kept in the tab's `sessionStorage` (ID + time only, no patient details, try/catch for blocked storage). While uncertain the primary button becomes "Check again" and resends the same ID; after a reload the page reports whether the earlier request saved a booking (with a link), saved nothing, could not be checked (retry button) or expired (call the clinic). Attempt IDs are redacted by the logger.
+
+**1B — opening status:** migration `20261127130100_public_closures.sql` adds `get_public_closures()` (clinic-wide holidays with their public reason and other clinic-wide blocks without the staff note; doctor leave excluded). The public catalog, header status and "Upcoming closures" list use it, so "Open now" matches the booking engine. The table policy for visitors is unchanged.
+
+**1C — bounded automation:** migration `20261127130200_bounded_dispatch.sql` adds per-claim `claim_token`; prepare/complete/fail now require it and the new `release_automation_event` returns unstarted events without counting an attempt. The dispatcher claims 10 events, uses an 8 s request timeout and a 45 s budget inside the 60 s route limit (lease 120 s), never starts a request that could overrun, releases the rest and reports `"status":"partial"` with `incomplete`, `released` and `ownershipLost`. Delivery remains at least once. Automation stays disabled unless its environment variables are set.
+
+**Verification after the change (actual runs):**
+
+- `npm run lint`: passed. `npm run typecheck`: passed. `npm run build`: passed (default bundler).
+- `npm test`: **148 passed** (17 files; new: dispatcher budget/ownership, closure mapping + timezone boundary, attempt storage, attempt-ID validation, logger redaction).
+- `npm run test:db`: **98 passed** (7 files; new: `booking-attempts.test.ts` 12 tests incl. 20 concurrent same-attempt requests → one appointment/history/event, rollback leaves no mapping, recovery waits for in-flight commit, visitors cannot read the mapping table; `closures.test.ts` 3 tests; outbox stale-token and release tests; privilege audit lists the new functions).
+- `npm run test:e2e`: **55 passed** (desktop + Pixel 7). New `e2e/booking-recovery.spec.ts`: response dropped after the server committed → "Check again" returns the same reference with exactly one appointment in the database; same via page reload; a request that never reached the server → "did not create a booking" and zero appointments; a clinic-wide `unavailable` block today → "Closed now" without the staff note, doctor leave alone does not change the status.
+- Manual screenshots at 390 px and 1280 px of the uncertain-result and reload-recovery states: no horizontal overflow, 48 px primary button, readable warning colours.
+
+**Test changes explained:** outbox DB tests and the dispatcher unit-test store now pass the claim token because the bookkeeping functions' signatures changed (same assertions kept, ownership tests added); the privilege audit lists the new functions; the submission-schema fixture gained the now-required `attemptId` (plus a test that it is required); dispatcher summary expectations gained the three new fields.
+
+**Limits / not verified:** hosted Supabase and deployment not touched (migrations must be applied there before deploying this code); `npm run format:check` reports 8 files that were already unformatted in the committed baseline (6 docs, 2 e2e specs), none changed here; recovery depends on the same tab (sessionStorage) — a different device must still call the clinic; the in-memory rate limiter remains per-process; `destination stream closed early` log noise still appears during e2e; no physical iOS/Android testing.
+
 ## Architecture and implementation handoff — 27 November 2026
 
 At the owner's request, work switched from application implementation to documentation. Added START_HERE, PRODUCT_BLUEPRINT, CLIENT_CONFIGURATION, EXPERIENCE_DESIGN, IMPLEMENTATION_PLAN, CLIENT_INTAKE_AND_LAUNCH and CLAUDE_CODE_HANDOFF. These define a reusable starter, independent client environments, data/content ownership, safe provisioning, booking recovery, page/motion design, acceptance tests and Ahmedabad intake/launch gates.

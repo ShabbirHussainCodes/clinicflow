@@ -14,6 +14,8 @@ Output: brief phase scope and baseline status. Do not spend a phase rewriting un
 
 ## Phase 1 — finish release-critical reliability
 
+Status (27 November 2026): 1A, 1B and 1C implemented and verified locally; see BUILD_REPORT for results. Next: Phase 2.
+
 ### 1A. Recover a booking after a lost response
 
 Implement the idempotency/recovery contract in PRODUCT_BLUEPRINT. Inspect before editing:

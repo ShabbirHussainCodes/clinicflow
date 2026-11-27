@@ -15,10 +15,13 @@ describe.skipIf(!available)("privilege audit", () => {
 
   const PUBLIC_API = [
     "book_appointment",
+    "book_appointment_attempt",
     "get_available_dates",
     "get_available_slots",
     "get_booking_confirmation",
+    "get_public_closures",
     "health_check",
+    "recover_booking_attempt",
   ];
   const ADMIN_API = [
     "admin_dashboard_summary",
@@ -37,6 +40,7 @@ describe.skipIf(!available)("privilege audit", () => {
     "fail_automation_event",
     "purge_delivered_automation_events",
     "prepare_automation_event",
+    "release_automation_event",
   ];
 
   async function executable(role: string, schema = "public"): Promise<string[]> {

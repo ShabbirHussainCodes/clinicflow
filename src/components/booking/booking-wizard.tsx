@@ -1,12 +1,27 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, CalendarCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarCheck, RefreshCw } from "lucide-react";
 
 import { Alert } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/button";
-import { loadAvailableDates, loadSlots, submitBooking } from "@/app/(public)/book/actions";
+import {
+  checkEarlierBooking,
+  loadAvailableDates,
+  loadSlots,
+  submitBooking,
+  type EarlierBookingResult,
+} from "@/app/(public)/book/actions";
+import {
+  clearAttempt,
+  createAttempt,
+  isAttemptExpired,
+  readAttempt,
+  saveAttempt,
+  type StoredAttempt,
+} from "@/lib/booking-attempt";
 import { patientDetailsSchema, toFieldErrors, type FieldErrors } from "@/lib/validation/booking";
 
 import { Stepper } from "./stepper";
@@ -98,8 +113,18 @@ export function BookingWizard({
   const [honeypot, setHoneypot] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<{ message: string; code: string } | null>(null);
+  const [submitError, setSubmitError] = useState<{
+    message: string;
+    code: string;
+    reference?: string;
+  } | null>(null);
+  /** Result of checking an unresolved attempt left by an earlier visit to this page (reload). */
+  const [recovery, setRecovery] = useState<EarlierBookingResult | { status: "checking" } | null>(
+    null,
+  );
 
+  // The current booking attempt. It is reused, never replaced, while its outcome is uncertain.
+  const attempt = useRef<StoredAttempt | null>(null);
   const startedAt = useRef(0);
   const datesRequest = useRef(0);
   const slotsRequest = useRef(0);
@@ -132,6 +157,42 @@ export function BookingWizard({
     headingRef.current?.focus();
     window.scrollTo({ top: 0, behavior: "auto" });
   }, [step]);
+
+  async function checkEarlier(stored: StoredAttempt) {
+    const result = await checkEarlierBooking({ attemptId: stored.id }).catch(
+      () => ({ status: "unknown" }) as const,
+    );
+    if (result.status === "unknown") {
+      // Still unknown: keep the attempt, so a new confirmation reuses it and cannot double-book.
+      attempt.current = stored;
+    } else {
+      attempt.current = null;
+      clearAttempt();
+    }
+    setRecovery(result);
+  }
+
+  // A reload can lose the response to a booking request. If this tab still holds an unresolved
+  // attempt, ask the server whether it saved a booking before the patient starts again.
+  useEffect(() => {
+    const stored = readAttempt();
+    if (!stored) return;
+    void (async () => {
+      if (isAttemptExpired(stored)) {
+        clearAttempt();
+        await Promise.resolve();
+        setRecovery({ status: "expired" });
+        return;
+      }
+      await checkEarlier(stored);
+    })();
+    // Runs once per page load.
+  }, []);
+
+  function forgetAttempt() {
+    attempt.current = null;
+    clearAttempt();
+  }
 
   async function fetchDates(nextDoctorId: string, nextServiceId: string) {
     const request = ++datesRequest.current;
@@ -303,10 +364,16 @@ export function BookingWizard({
 
   async function confirm() {
     if (!doctorId || !serviceId || !slotStart || !parsed.success) return;
+    // Reuse the unresolved attempt if there is one: the same ID makes a retry safe.
+    const current = attempt.current ?? createAttempt();
+    attempt.current = current;
+    saveAttempt(current);
     setSubmitting(true);
     setSubmitError(null);
+    setRecovery(null);
     try {
       const result = await submitBooking({
+        attemptId: current.id,
         doctorId,
         serviceId,
         startAt: slotStart,
@@ -316,9 +383,19 @@ export function BookingWizard({
       });
 
       if (result.ok) {
+        forgetAttempt();
         router.push(`/book/confirmation/${encodeURIComponent(result.reference)}`);
         return;
       }
+
+      if (result.code === "uncertain") {
+        // Keep the attempt: "Check again" resends the same ID and cannot book twice.
+        setSubmitError({ message: result.message, code: result.code });
+        return;
+      }
+
+      // Every other answer is a known outcome, so the next confirmation is a new attempt.
+      forgetAttempt();
 
       if (result.code === "slot_unavailable") {
         // Keep the patient's details; send them back to choose another time on the same day.
@@ -339,12 +416,12 @@ export function BookingWizard({
         setShowAllErrors(true);
         setStep("details");
       }
-      setSubmitError({ message: result.message, code: result.code });
+      setSubmitError({ message: result.message, code: result.code, reference: result.reference });
     } catch {
       setSubmitError({
         message:
-          "We lost the connection before receiving confirmation. Your booking may have been saved. Please call the clinic to check before making another booking.",
-        code: "network",
+          "We lost the connection before receiving confirmation, so your booking may have been saved. Check again to find out: we will not book you twice.",
+        code: "uncertain",
       });
     } finally {
       setSubmitting(false);
@@ -374,8 +451,22 @@ export function BookingWizard({
     }
   }
 
+  const uncertain = submitError?.code === "uncertain";
+  const phoneHref = `tel:${clinic.phone.replace(/[^\d+]/g, "")}`;
+
   return (
     <div>
+      <RecoveryNotice
+        recovery={recovery}
+        phone={clinic.phone}
+        phoneHref={phoneHref}
+        onRetry={() => {
+          const stored = attempt.current;
+          if (!stored) return;
+          setRecovery({ status: "checking" });
+          void checkEarlier(stored);
+        }}
+      />
       <Stepper current={step} furthest={furthest} onNavigate={goTo} />
 
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
@@ -465,13 +556,37 @@ export function BookingWizard({
 
           {submitError ? (
             <Alert
-              tone="danger"
-              title="Please check your booking"
+              tone={uncertain ? "warning" : "danger"}
+              title={
+                uncertain ? "We couldn't confirm your booking yet" : "Please check your booking"
+              }
               className="mt-6"
               live="assertive"
               data-testid="submit-error"
             >
-              {submitError.message}
+              <p>{submitError.message}</p>
+              {submitError.reference ? (
+                <p className="mt-2">
+                  <Link
+                    href={`/book/confirmation/${encodeURIComponent(submitError.reference)}`}
+                    className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800"
+                  >
+                    View booking {submitError.reference}
+                  </Link>
+                </p>
+              ) : null}
+              {uncertain ? (
+                <p className="mt-2">
+                  Or call the clinic on{" "}
+                  <a
+                    href={phoneHref}
+                    className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800"
+                  >
+                    {clinic.phone}
+                  </a>
+                  .
+                </p>
+              ) : null}
             </Alert>
           ) : null}
 
@@ -496,11 +611,23 @@ export function BookingWizard({
               data-testid="step-next"
               icon={
                 step === "review" && !submitting ? (
-                  <CalendarCheck className="size-5" aria-hidden="true" />
+                  uncertain ? (
+                    <RefreshCw className="size-5" aria-hidden="true" />
+                  ) : (
+                    <CalendarCheck className="size-5" aria-hidden="true" />
+                  )
                 ) : undefined
               }
             >
-              {step === "review" ? (submitting ? "Booking…" : "Confirm booking") : "Continue"}
+              {step === "review"
+                ? submitting
+                  ? uncertain
+                    ? "Checking…"
+                    : "Booking…"
+                  : uncertain
+                    ? "Check again"
+                    : "Confirm booking"
+                : "Continue"}
               {step !== "review" ? <ArrowRight className="size-4" aria-hidden="true" /> : null}
             </Button>
           </div>
@@ -518,4 +645,74 @@ export function BookingWizard({
       </div>
     </div>
   );
+}
+
+function RecoveryNotice({
+  recovery,
+  phone,
+  phoneHref,
+  onRetry,
+}: {
+  recovery: EarlierBookingResult | { status: "checking" } | null;
+  phone: string;
+  phoneHref: string;
+  onRetry: () => void;
+}) {
+  if (!recovery) return null;
+  const callLink = (
+    <a
+      href={phoneHref}
+      className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800"
+    >
+      {phone}
+    </a>
+  );
+  const common = { className: "mb-6", live: "polite" as const, "data-testid": "recovery-notice" };
+
+  switch (recovery.status) {
+    case "checking":
+      return <Alert tone="info" title="Checking your earlier booking request…" {...common} />;
+    case "found":
+      return (
+        <Alert tone="success" title="Your earlier booking was saved" {...common}>
+          <p>
+            Your booking reference is <strong>{recovery.reference}</strong>. You don&rsquo;t need to
+            book again.
+          </p>
+          <p className="mt-2">
+            <Link
+              href={`/book/confirmation/${encodeURIComponent(recovery.reference)}`}
+              className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800"
+            >
+              View booking {recovery.reference}
+            </Link>
+          </p>
+        </Alert>
+      );
+    case "not_found":
+      return (
+        <Alert tone="info" title="Your earlier request did not create a booking" {...common}>
+          Nothing was booked from it, so you can book below.
+        </Alert>
+      );
+    case "expired":
+      return (
+        <Alert tone="warning" title="We can't check your earlier request any more" {...common}>
+          It may have been saved. If you&rsquo;re not sure, please call the clinic on {callLink}{" "}
+          before booking again.
+        </Alert>
+      );
+    case "unknown":
+      return (
+        <Alert tone="warning" title="We couldn't check your earlier booking request" {...common}>
+          <p>
+            It may have been saved. Check again, or call the clinic on {callLink}. If you book
+            below, we will not create a second booking from the same request.
+          </p>
+          <Button variant="secondary" className="mt-3" onClick={onRetry}>
+            Check again
+          </Button>
+        </Alert>
+      );
+  }
 }

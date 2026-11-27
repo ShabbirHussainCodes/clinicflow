@@ -56,10 +56,16 @@ export async function fetchAvailableDates(
 }
 
 const bookingResultSchema = z.discriminatedUnion("ok", [
-  z.object({ ok: z.literal(true), reference: z.string() }),
+  z.object({ ok: z.literal(true), reference: z.string(), replayed: z.boolean().optional() }),
   z.object({
     ok: z.literal(false),
-    error: z.enum(["slot_unavailable", "too_many_bookings", "invalid_input"]),
+    error: z.enum([
+      "slot_unavailable",
+      "too_many_bookings",
+      "invalid_input",
+      "attempt_mismatch",
+      "attempt_expired",
+    ]),
     field: z.string().optional(),
   }),
 ]);
@@ -67,6 +73,11 @@ const bookingResultSchema = z.discriminatedUnion("ok", [
 export type BookingRpcResult = z.infer<typeof bookingResultSchema>;
 
 export interface BookAppointmentArgs {
+  /**
+   * Secret, high-entropy ID of this booking attempt. Resending the same ID with the same details
+   * returns the original reference instead of creating a second appointment. Never log it.
+   */
+  attemptId: string;
   doctorId: string;
   serviceId: string;
   startAt: string;
@@ -79,7 +90,8 @@ export interface BookAppointmentArgs {
 
 export async function bookAppointment(args: BookAppointmentArgs): Promise<BookingRpcResult | null> {
   const supabase = createPublicClient();
-  const { data, error } = await supabase.rpc("book_appointment", {
+  const { data, error } = await supabase.rpc("book_appointment_attempt", {
+    p_attempt_id: args.attemptId,
     p_doctor_id: args.doctorId,
     p_service_id: args.serviceId,
     p_start_at: args.startAt,
@@ -97,6 +109,36 @@ export async function bookAppointment(args: BookAppointmentArgs): Promise<Bookin
   const parsed = bookingResultSchema.safeParse(data);
   if (!parsed.success) {
     logger.error("booking.rpc_unexpected_shape", parsed.error);
+    return null;
+  }
+  return parsed.data;
+}
+
+const recoveryResultSchema = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("found"), reference: z.string() }),
+  z.object({ status: z.literal("not_found") }),
+  z.object({ status: z.literal("expired") }),
+]);
+
+export type AttemptRecovery = z.infer<typeof recoveryResultSchema>;
+
+/**
+ * Looks up the booking saved for an attempt ID, if any. Waits for an in-flight booking with the
+ * same ID to finish first, so "not_found" means that attempt saved no booking. Returns null when
+ * the lookup itself failed (the outcome is still unknown).
+ */
+export async function recoverBookingAttempt(attemptId: string): Promise<AttemptRecovery | null> {
+  const supabase = createPublicClient();
+  const { data, error } = await supabase.rpc("recover_booking_attempt", {
+    p_attempt_id: attemptId,
+  });
+  if (error) {
+    logger.error("booking.recovery_failed", error);
+    return null;
+  }
+  const parsed = recoveryResultSchema.safeParse(data);
+  if (!parsed.success) {
+    logger.error("booking.recovery_unexpected_shape", parsed.error);
     return null;
   }
   return parsed.data;

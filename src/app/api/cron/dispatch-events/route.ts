@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 
 import { getEnv, isDispatcherConfigured } from "@/lib/env";
 import {
+  DISPATCH_LIMITS,
   createWebhookSender,
   dispatchBatch,
   type ClaimedEvent,
@@ -13,6 +14,7 @@ import { logger } from "@/lib/logger";
 import { createServiceClient } from "@/lib/supabase/clients";
 
 export const dynamic = "force-dynamic";
+// Must stay above DISPATCH_LIMITS.budgetMs plus the time to enqueue/claim (see dispatcher.ts).
 export const maxDuration = 60;
 
 /**
@@ -40,19 +42,37 @@ function supabaseStore(): EventStore {
       if (error) throw error;
       return data ?? 0;
     },
-    async claim(limit) {
-      const { data, error } = await supabase.rpc("claim_automation_events", { p_limit: limit });
+    async claim(limit, lockSeconds) {
+      const { data, error } = await supabase.rpc("claim_automation_events", {
+        p_limit: limit,
+        p_lock_seconds: lockSeconds,
+      });
       if (error) throw error;
       return (data ?? []) as ClaimedEvent[];
     },
-    async prepare(id) {
-      const { data, error } = await supabase.rpc("prepare_automation_event", { p_event_id: id });
+    async prepare(event) {
+      const { data, error } = await supabase.rpc("prepare_automation_event", {
+        p_event_id: event.id,
+        p_claim_token: event.claim_token,
+      });
       if (error) throw error;
       return data === true;
     },
-    async complete(id) {
-      const { error } = await supabase.rpc("complete_automation_event", { p_event_id: id });
+    async complete(event) {
+      const { data, error } = await supabase.rpc("complete_automation_event", {
+        p_event_id: event.id,
+        p_claim_token: event.claim_token,
+      });
       if (error) throw error;
+      return data === true;
+    },
+    async release(event) {
+      const { data, error } = await supabase.rpc("release_automation_event", {
+        p_event_id: event.id,
+        p_claim_token: event.claim_token,
+      });
+      if (error) throw error;
+      return data === true;
     },
     async purgeDelivered(olderThanDays) {
       const { data, error } = await supabase.rpc("purge_delivered_automation_events", {
@@ -61,13 +81,15 @@ function supabaseStore(): EventStore {
       if (error) throw error;
       return data ?? 0;
     },
-    async fail(id, message, maxAttempts) {
-      const { error } = await supabase.rpc("fail_automation_event", {
-        p_event_id: id,
+    async fail(event, message, maxAttempts) {
+      const { data, error } = await supabase.rpc("fail_automation_event", {
+        p_event_id: event.id,
+        p_claim_token: event.claim_token,
         p_error: message,
         p_max_attempts: maxAttempts,
       });
       if (error) throw error;
+      return data === true;
     },
   };
 }
@@ -90,13 +112,16 @@ async function handle(request: Request) {
         url: env.N8N_WEBHOOK_URL as string,
         secret: env.N8N_WEBHOOK_SECRET ?? secret,
         authToken: env.N8N_WEBHOOK_AUTH_TOKEN,
+        timeoutMs: DISPATCH_LIMITS.sendTimeoutMs,
       }),
+      sendTimeoutMs: DISPATCH_LIMITS.sendTimeoutMs,
       reminderLeadHours: env.EVENT_REMINDER_LEAD_HOURS,
       retentionDays: env.EVENT_RETENTION_DAYS,
     });
     logger.info("events.dispatched", { ...summary });
+    // "partial": the time budget ran out; released events are retried by the next run.
     return NextResponse.json(
-      { status: "ok", ...summary },
+      { status: summary.incomplete ? "partial" : "ok", ...summary },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

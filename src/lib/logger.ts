@@ -12,7 +12,7 @@ type Level = "info" | "warn" | "error";
 type Context = Record<string, string | number | boolean | null | undefined>;
 
 const SENSITIVE_KEYS =
-  /name|phone|mobile|email|reason|notes|password|token|secret|authorization|cookie/i;
+  /name|phone|mobile|email|reason|notes|password|token|secret|authorization|cookie|attempt/i;
 
 function sanitizeContext(context: Context | undefined): Context {
   if (!context) return {};

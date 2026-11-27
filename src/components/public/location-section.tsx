@@ -18,7 +18,8 @@ function describeClosure(startDate: string, endDate: string): string {
 
 /** Address, ways to get in touch, and the opening hours day by day with today marked. */
 export function LocationSection({ catalog, now }: { catalog: Catalog; now: Date }) {
-  const { clinic, hoursByDay, holidays } = catalog;
+  const { clinic, hoursByDay, closures } = catalog;
+  const upcomingClosures = closures.slice(0, 5);
   const address = formatClinicAddress(clinic);
   const mapsUrl =
     siteContent.mapsUrl ??
@@ -150,19 +151,19 @@ export function LocationSection({ catalog, now }: { catalog: Catalog; now: Date 
               timings.
             </p>
 
-            {holidays.length > 0 ? (
+            {upcomingClosures.length > 0 ? (
               <div className="mt-6 border-l-2 border-clay-500 pl-4">
                 <h3 className="flex items-center gap-2 font-sans text-base font-semibold tracking-normal">
                   <CalendarOff className="size-4 text-clay-700" aria-hidden="true" /> Upcoming
                   closures
                 </h3>
                 <ul className="mt-2 space-y-1 text-sm text-ink-700">
-                  {holidays.map((holiday) => (
-                    <li key={holiday.id}>
+                  {upcomingClosures.map((closure) => (
+                    <li key={`${closure.startDate}:${closure.endDate}:${closure.label}`}>
                       <span className="font-semibold text-ink-900">
-                        {describeClosure(holiday.startDate, holiday.endDate)}
+                        {describeClosure(closure.startDate, closure.endDate)}
                       </span>
-                      {holiday.reason ? <span> &middot; {holiday.reason}</span> : null}
+                      {closure.label ? <span> &middot; {closure.label}</span> : null}
                     </li>
                   ))}
                 </ul>

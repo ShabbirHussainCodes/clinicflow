@@ -16,10 +16,11 @@ The current implementation is a clinic website with appointment operations. The 
 | --- | --- |
 | Existing | Next.js website, Supabase database/auth, public booking, staff appointment/schedule management, optional webhook outbox, demo customization conventions |
 | Implemented in `b0bf2b8` | Booking request recovery, calendar keyboard/contrast fixes, mixed-window rate limiting, cross-doctor phone cap, stale-reminder suppression, ICS escaping, honest status copy, rescheduling request/error handling |
-| Planned in this package | Safe repeatable client provisioning, validated client content packages, launch-content checks, lost-response booking recovery, remaining opening-status correction, deliberate visual refinement |
+| Implemented in Phase 1 (27 Nov 2026, on `main`, awaiting owner commit) | Lost-response booking recovery (idempotent attempts), opening status that respects every clinic-wide closure, bounded automation dispatch with claim tokens. See BUILD_REPORT. |
+| Planned in this package | Safe repeatable client provisioning, validated client content packages, launch-content checks, core/profile/module separation (Phase 2), deliberate visual refinement (Phase 3) |
 | Optional later | Staff content editor/uploads, bilingual site, patient self-service, multiple staff roles, online payments |
 
-The implemented fixes are on local branch `fix/booking-reliability`. The architecture documentation is intentionally left uncommitted for the owner to review and commit in VS Code. Nothing has been published or pushed by this planning work.
+The `b0bf2b8` fixes and this documentation package are committed on local `main` (`cec1896`); the owner works on `main` only and handles all git actions. Phase 1 changes are left uncommitted for review.
 
 ## Read in this order
 

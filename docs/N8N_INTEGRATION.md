@@ -108,7 +108,12 @@ If you cannot verify HMAC, set `N8N_WEBHOOK_AUTH_TOKEN` and use the Webhook node
 
 ## Retries and failures
 
-A claim locks events for 120 s (a crashed dispatcher's events become claimable again). On failure the event waits
+Each dispatcher run is bounded: it claims at most 10 events with a 120 s lease, gives every webhook request an 8 s timeout and
+never starts a request that could end after its 45 s budget (inside the 60 s route limit). Claimed events it did not start are
+released straight back to the queue (the claim does not count as an attempt) and the response says `"status":"partial"`
+with `incomplete: true` and a `released` count; call the endpoint again or wait for the next scheduled run. Every claim carries a
+token, so a run that stalled past its lease cannot overwrite the result of the run that reclaimed its events
+(`ownershipLost` counts such cases). A crashed dispatcher's events become claimable again when the lease expires. On failure the event waits
 30 s, 60 s, 120 s … capped at 1 h, up to 8 attempts, then becomes `dead`. Staff can retry failed/dead events from `/admin/events`.
 Only the HTTP status (never the response body) is stored as the error. Delivered events are deleted after `EVENT_RETENTION_DAYS` (default 30) because they contain contact details.
 Tested end to end in `e2e/automation.spec.ts` (auth, signature, backoff, same event id on retry, reminders).

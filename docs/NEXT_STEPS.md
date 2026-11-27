@@ -1,15 +1,15 @@
 # Next steps (priority order)
 
-**Current owner direction:** architecture/design is documented in [START_HERE.md](START_HERE.md). Claude Code should implement the phased plan in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), starting with Phase 0 then Phase 1A. The owner reviews and commits in VS Code. The longer backlog below is context, not permission to implement every feature at once.
+**Current owner direction:** architecture/design is documented in [START_HERE.md](START_HERE.md); implement [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) one phase at a time on `main`. The owner reviews and commits in VS Code and handles all git actions.
 
-Reliability update (27 November 2026): the reviewed booking loading failures, calendar focus/contrast, mixed-window rate limit, concurrent phone cap, stale reminders, ICS escaping and status copy are repaired on `fix/booking-reliability`.
+Status (27 November 2026): Phase 0 and Phase 1 (1A lost-response recovery, 1B opening status, 1C bounded dispatch) are implemented and verified locally, uncommitted for review. See BUILD_REPORT.
 
-Before client release, prioritize:
+Next, in order:
 
-- Add idempotent booking submission and recovery after a lost response; uncertain-outcome wording is now accurate but automatic recovery is still missing.
-- Verify and repair public open-status handling for clinic-wide `unavailable` blocks, as well as holidays.
-- Review dispatcher batch duration versus its claim lease and hosting timeout; preserve at-least-once consumer deduplication.
-- Complete a client branding/content pass: real approved photos, logo, accurate hours and services, and subtle motion that respects reduced-motion settings.
+1. **Owner:** review and commit Phase 1; apply the three new migrations to any hosted Supabase project **before** deploying this code (the public site now calls `get_public_closures`).
+2. **Phase 2:** core/profile/module separation and validated client configuration (`client/` package, `CLIENT_DIR`, `client:validate|plan|init|check-release`), with a fictional one-doctor clinic fixture and a fictional contact-only accounting/tax consultancy fixture that runs without Supabase. Agreed choices: test `client:init` against a scratch database `clinicflow_init_test` created and dropped inside the local Postgres container (never the demo DB).
+3. **Phase 3:** visual refinement per EXPERIENCE_DESIGN (remove the summed "combined experience" fact, one-doctor/no-photo/long-name variants, restrained hero motion with reduced-motion support, 320–1440 px review).
+4. Complete a client branding/content pass only after a real client intake.
 
 The longer-term backlog follows:
 
@@ -28,7 +28,7 @@ The longer-term backlog follows:
 13. **Data lifecycle**: retention/anonymisation of old appointments; export.
 14. **Quality**: visual regression snapshots, load test of the slot RPCs, CI caching.
 
-Resume locally (after checking out `fix/booking-reliability` in the main ClinicFlow folder):
+Resume locally (on `main`):
 
 ```sh
 cd /Users/shabbir/Projects/clinicflow

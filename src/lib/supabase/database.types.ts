@@ -88,13 +88,13 @@ isOneToOne: false
                   ]
                 },"automation_events": {
                   Row: {
-                    "appointment_id": string | null,"attempts": number,"created_at": string,"dedupe_key": string | null,"delivered_at": string | null,"discarded_at": string | null,"event_type": string,"id": string,"last_attempt_at": string | null,"last_error": string | null,"locked_until": string | null,"next_attempt_at": string,"payload": NonNullable<Json>,"status": string
+                    "appointment_id": string | null,"attempts": number,"claim_token": string | null,"created_at": string,"dedupe_key": string | null,"delivered_at": string | null,"discarded_at": string | null,"event_type": string,"id": string,"last_attempt_at": string | null,"last_error": string | null,"locked_until": string | null,"next_attempt_at": string,"payload": NonNullable<Json>,"status": string
                   }
                   Insert: {
-                    "appointment_id"?: string | null,"attempts"?: number,"created_at"?: string,"dedupe_key"?: string | null,"delivered_at"?: string | null,"discarded_at"?: string | null,"event_type": string,"id"?: string,"last_attempt_at"?: string | null,"last_error"?: string | null,"locked_until"?: string | null,"next_attempt_at"?: string,"payload": NonNullable<Json>,"status"?: string
+                    "appointment_id"?: string | null,"attempts"?: number,"claim_token"?: string | null,"created_at"?: string,"dedupe_key"?: string | null,"delivered_at"?: string | null,"discarded_at"?: string | null,"event_type": string,"id"?: string,"last_attempt_at"?: string | null,"last_error"?: string | null,"locked_until"?: string | null,"next_attempt_at"?: string,"payload": NonNullable<Json>,"status"?: string
                   }
                   Update: {
-                    "appointment_id"?: string | null,"attempts"?: number,"created_at"?: string,"dedupe_key"?: string | null,"delivered_at"?: string | null,"discarded_at"?: string | null,"event_type"?: string,"id"?: string,"last_attempt_at"?: string | null,"last_error"?: string | null,"locked_until"?: string | null,"next_attempt_at"?: string,"payload"?: NonNullable<Json>,"status"?: string
+                    "appointment_id"?: string | null,"attempts"?: number,"claim_token"?: string | null,"created_at"?: string,"dedupe_key"?: string | null,"delivered_at"?: string | null,"discarded_at"?: string | null,"event_type"?: string,"id"?: string,"last_attempt_at"?: string | null,"last_error"?: string | null,"locked_until"?: string | null,"next_attempt_at"?: string,"payload"?: NonNullable<Json>,"status"?: string
                   }
                   Relationships: [
                     {
@@ -267,19 +267,22 @@ isOneToOne: false
 "book_appointment":
 { Args: { "p_age_range"?: string,"p_consent"?: boolean,"p_doctor_id": string,"p_patient_email"?: string,"p_patient_name": string,"p_patient_phone": string,"p_service_id": string,"p_start_at": string,"p_visit_reason"?: string }; Returns: Json
                            },
+"book_appointment_attempt":
+{ Args: { "p_age_range"?: string,"p_attempt_id": string,"p_consent"?: boolean,"p_doctor_id": string,"p_patient_email"?: string,"p_patient_name": string,"p_patient_phone": string,"p_service_id": string,"p_start_at": string,"p_visit_reason"?: string }; Returns: Json
+                           },
 "claim_automation_events":
 { Args: { "p_limit"?: number,"p_lock_seconds"?: number }; Returns: {
-              "attempts": number,"event_type": string,"id": string,"payload": Json
+              "attempts": number,"claim_token": string,"event_type": string,"id": string,"payload": Json
             }[]
                            },
 "complete_automation_event":
-{ Args: { "p_event_id": string }; Returns: undefined
+{ Args: { "p_claim_token": string,"p_event_id": string }; Returns: boolean
                            },
 "enqueue_due_reminders":
 { Args: { "p_lead_hours"?: number }; Returns: number
                            },
 "fail_automation_event":
-{ Args: { "p_error": string,"p_event_id": string,"p_max_attempts"?: number }; Returns: undefined
+{ Args: { "p_claim_token": string,"p_error": string,"p_event_id": string,"p_max_attempts"?: number }; Returns: boolean
                            },
 "get_available_dates":
 { Args: { "p_doctor_id": string,"p_from": string,"p_service_id": string,"p_to": string }; Returns: {
@@ -294,14 +297,25 @@ isOneToOne: false
 "get_booking_confirmation":
 { Args: { "p_reference": string }; Returns: Json
                            },
+"get_public_closures":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "end_date": string,"kind": string,"label": string,"start_date": string
+            }[]
+                           },
 "health_check":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "prepare_automation_event":
-{ Args: { "p_event_id": string }; Returns: boolean
+{ Args: { "p_claim_token": string,"p_event_id": string }; Returns: boolean
                            },
 "purge_delivered_automation_events":
 { Args: { "p_older_than_days"?: number }; Returns: number
+                           },
+"recover_booking_attempt":
+{ Args: { "p_attempt_id": string }; Returns: Json
+                           },
+"release_automation_event":
+{ Args: { "p_claim_token": string,"p_event_id": string }; Returns: boolean
                            }
           }
           Enums: {

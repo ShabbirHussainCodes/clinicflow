@@ -125,6 +125,7 @@ describe("patientDetailsSchema", () => {
 
 describe("bookingSubmissionSchema", () => {
   const base = {
+    attemptId: "3d4c2b1a-9f8e-4d7c-8b6a-5f4e3d2c1b0a",
     doctorId: "6f1c3c52-0a3a-4a45-9e4d-6a3a8d2b1c11",
     serviceId: "0b7b5f60-5a37-4d44-8f7a-1b1d0d0b2c22",
     startAt: "2026-10-12T04:50:00+00:00",
@@ -154,6 +155,14 @@ describe("bookingSubmissionSchema", () => {
   it("rejects malformed identifiers and instants", () => {
     expect(bookingSubmissionSchema.safeParse({ ...base, doctorId: "1" }).success).toBe(false);
     expect(bookingSubmissionSchema.safeParse({ ...base, startAt: "tomorrow" }).success).toBe(false);
+  });
+
+  it("requires a well-formed booking attempt ID", () => {
+    const { attemptId: _omitted, ...withoutAttempt } = base;
+    expect(bookingSubmissionSchema.safeParse(withoutAttempt).success).toBe(false);
+    expect(bookingSubmissionSchema.safeParse({ ...base, attemptId: "retry-1" }).success).toBe(
+      false,
+    );
   });
 
   it("exposes the minimum human interval used by the server action", () => {

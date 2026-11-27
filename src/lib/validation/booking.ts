@@ -126,8 +126,16 @@ export const slotSelectionSchema = z.object({
   startAt: z.iso.datetime({ offset: true, error: "Invalid time slot." }),
 });
 
+/**
+ * Secret ID of one booking attempt, generated in the browser with crypto.randomUUID(). Resending
+ * the same ID after an uncertain response recovers the original booking instead of creating a
+ * second one. It is short-lived (about 24 hours) and must never appear in URLs or logs.
+ */
+export const attemptIdSchema = z.uuid({ error: "Invalid booking attempt." });
+
 /** Everything the server action receives when the patient confirms. */
 export const bookingSubmissionSchema = slotSelectionSchema.extend({
+  attemptId: attemptIdSchema,
   details: patientDetailsSchema,
   /** Honeypot: real users never see or fill this field. */
   website: z.string().max(0).optional().default(""),
