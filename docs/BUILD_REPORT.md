@@ -1,5 +1,15 @@
 # Build report
 
+## Security upgrades — 28 November 2026
+
+Branch `main`, base `c295c3f`. **Uncommitted for owner review.** Dependency changes only; no application code changed.
+
+- `next` 16.3.8 → **16.4.6** (critical advisories for 16.0.0–16.4.4, including Image Optimization, Server Actions and cache issues) and `eslint-config-next` → 16.4.6.
+- `zod` 4.6.5 → **4.6.7** (high: memory exhaustion on oversized constrained collections).
+- `npm audit fix` (without `--force`) for development tooling: `vite` (via Vitest), `typescript-eslint`, `minimatch`. All within their current major versions.
+
+**Verification (actual runs):** `npm audit` 0 vulnerabilities (production and development); lint clean; typecheck clean; unit **168 passed**; database **115 passed**; full browser suite on a fresh production build with Next.js 16.4.6, desktop and mobile: **75 passed, 0 failed**. Demo data intact (4 active doctors).
+
 ## Redesign: real demo images, restored information — 28 November 2026 (later the same day)
 
 Branch `main`, base `3ccfa64`. **Uncommitted for owner review**, together with the redesign entry below.

@@ -8,7 +8,7 @@ Status (28 November 2026): reliability fixes, consistent booking wording, respon
 
 1. **Owner:** confirm the usage basis of the Google Flow images in `public/ASSETS.md`, and decide whether to keep or regenerate the hero (it shows Google's visible AI-image mark). Keep `assets-originals/` locally; it is not committed.
 2. **Owner:** review and commit the redesign (new dependency `three`; no database change; `.gitignore` gains `assets-originals/`).
-3. **Security follow-up:** `npm audit --omit=dev` flags `next` (critical, several advisories) and `zod` (high). Upgrade both within their major versions and re-run all tests.
+3. **Security:** done on 28 November 2026 (`next` 16.4.6, `zod` 4.6.7, `npm audit` 0). Re-run `npm audit` before each client launch.
 4. **Hosted projects:** push `20261128100000_staff_booking.sql` before deploying the staff-booking release (see DEPLOYMENT).
 
 ## When a real clinic signs

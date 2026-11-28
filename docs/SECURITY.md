@@ -12,7 +12,7 @@
 - **Headers**: nonce-based CSP with `strict-dynamic`, HSTS, `X-Frame-Options: DENY`, `nosniff`, referrer and permissions policies, COOP; `no-store` on admin and confirmation pages; `noindex` on confirmations.
 - **Privacy**: minimal data (name, mobile, optional e-mail/age range/short reason, consent); reference is 50-bit random and never a numeric id; confirmation masks the phone and shows only first name + initial; logs redact personal data; outbox excludes free text and is purged after 30 days.
 - **Server Actions** validate every input with Zod; Next.js checks the `Origin` header (CSRF). Webhooks: HMAC-SHA256 with timestamp, constant-time comparison, redirects refused, bearer secret compared in constant time.
-- **Dependencies**: `npm audit --omit=dev` reports 0 vulnerabilities. Five dev-only findings (`braces` via `eslint-config-next`, lint tooling) are not shipped.
+- **Dependencies**: on 28 November 2026 `npm audit` (production and development) reports 0 vulnerabilities after upgrading `next` 16.3.8 → 16.4.6 (critical advisories, including Image Optimization and Server Actions issues), `zod` 4.6.5 → 4.6.7 (high, memory exhaustion on oversized collections), `eslint-config-next` to 16.4.6 and applying the non-breaking `npm audit fix` for lint/test tooling (`vite`, `typescript-eslint`, `minimatch`). Re-run `npm audit` before every client launch.
 
 ## Remaining production considerations (not done)
 
