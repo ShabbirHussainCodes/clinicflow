@@ -47,7 +47,7 @@ export function SiteHeader({
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-sand-200 bg-paper/95 backdrop-blur-sm supports-[backdrop-filter]:bg-paper/90">
+    <header className="sticky top-0 z-40 border-b border-sand-200 bg-surface/95 backdrop-blur-sm supports-[backdrop-filter]:bg-surface/90">
       <div className="container-page flex h-16 items-center justify-between gap-6 sm:h-[4.5rem]">
         <Link href="/" className="min-w-0 rounded-sm" aria-label={`${clinicName}, home page`}>
           {brand}
@@ -60,7 +60,7 @@ export function SiteHeader({
               href={item.href}
               aria-current={isCurrent(item.href) ? "page" : undefined}
               className={cn(
-                "border-b-2 py-1.5 text-[0.9375rem] font-medium transition-colors hover:text-ink-900",
+                "border-b-2 py-1.5 text-[0.9375rem] font-semibold transition-colors duration-150 hover:text-ink-900",
                 isCurrent(item.href)
                   ? "border-brand-700 text-ink-900"
                   : "border-transparent text-ink-700 hover:border-sand-300",
@@ -73,7 +73,7 @@ export function SiteHeader({
 
         <div className="flex items-center gap-3">
           <ButtonLink href="/book" size="md" className="max-sm:hidden">
-            Book appointment
+            Book an appointment
           </ButtonLink>
           <button
             type="button"
@@ -92,21 +92,25 @@ export function SiteHeader({
         </div>
       </div>
 
-      <div id="mobile-menu" hidden={!open} className="border-t border-sand-200 bg-paper lg:hidden">
+      <div
+        id="mobile-menu"
+        hidden={!open}
+        className="border-t border-sand-200 bg-surface lg:hidden"
+      >
         <nav aria-label="Mobile" className="container-page flex flex-col py-2">
           {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isCurrent(item.href) ? "page" : undefined}
-              className="border-b border-sand-100 px-1 py-3.5 font-display text-xl text-ink-900"
+              className="border-b border-sand-100 px-1 py-3.5 text-lg font-semibold text-ink-900"
             >
               {item.label}
             </Link>
           ))}
           <div className="flex flex-col gap-3 py-5">
             <ButtonLink href="/book" size="lg">
-              Book appointment
+              Book an appointment
             </ButtonLink>
             <a
               href={phoneHref}

@@ -6,29 +6,30 @@ Status (28 November 2026): reliability fixes, consistent booking wording, respon
 
 ## Now
 
-1. **Owner:** review and commit this change set. It contains a new migration (`20261128100000_staff_booking.sql`); it is already applied to the local database. Any hosted Supabase project needs it before the new code is deployed:
-   `npx supabase link --project-ref <YOUR_PROJECT_REF>`, `npx supabase db push --dry-run`, then `npx supabase db push`.
-2. **Owner:** quick manual check on localhost: book online, create a phone booking in Admin → Appointments → New appointment, try Open WhatsApp only with your own test number, and open Schedule on a phone.
+1. **Owner:** confirm the usage basis of the Google Flow images in `public/ASSETS.md`, and decide whether to keep or regenerate the hero (it shows Google's visible AI-image mark). Keep `assets-originals/` locally; it is not committed.
+2. **Owner:** review and commit the redesign (new dependency `three`; no database change; `.gitignore` gains `assets-originals/`).
+3. **Security follow-up:** `npm audit --omit=dev` flags `next` (critical, several advisories) and `zod` (high). Upgrade both within their major versions and re-run all tests.
+4. **Hosted projects:** push `20261128100000_staff_booking.sql` before deploying the staff-booking release (see DEPLOYMENT).
 
 ## When a real clinic signs
 
-3. Separate repository from this starter; fill `clinic-setup/` (example in `fixtures/clinic-setup/`) and `src/config/site.ts`, including `confirmationNote`; add photos and logo.
-4. Client's own Supabase project: `npx supabase db push`, `clinic:plan`, `clinic:init`, `admin:create` for each staff member.
-5. Launch checklist in [CLIENT_INTAKE_AND_LAUNCH.md](CLIENT_INTAKE_AND_LAUNCH.md): `clinic:check-release` clean, **live database checked for demo rows** (the release check cannot see the database), `SHOW_DEMO_NOTICE=false`, staff password-reset procedure agreed and tested, privacy notice reviewed.
+5. Separate repository from this starter; fill `clinic-setup/` (example in `fixtures/clinic-setup/`) and `src/config/site.ts`, including `confirmationNote`; add photos and logo.
+6. Client's own Supabase project: `npx supabase db push`, `clinic:plan`, `clinic:init`, `admin:create` for each staff member.
+7. Launch checklist in [CLIENT_INTAKE_AND_LAUNCH.md](CLIENT_INTAKE_AND_LAUNCH.md): `clinic:check-release` clean, **live database checked for demo rows** (the release check cannot see the database), `SHOW_DEMO_NOTICE=false`, staff password-reset procedure agreed and tested, privacy notice reviewed.
 
 ## Backlog (only when a client needs it)
 
-6. Real-device review (iOS Safari, Android Chrome) of booking, the staff booking form, the schedule on a phone and the WhatsApp link.
-7. Self-service staff password reset / MFA screen (today: `npm run admin:create -- --reset-password`).
-8. Today's printable reception list; appointments CSV export (deferred by owner).
-9. Patient self-cancel with a verified secret (deferred by owner).
-10. Staff booking "right now" for walk-ins inside the minimum-notice window (today the clinic lowers `min_notice_minutes`).
-11. Edit clinic details, doctors, services and photos from the staff area instead of files.
-12. Booking source in the n8n payload (version 2); n8n confirmation/reminder workflows.
-13. Hindi/Marathi copy (needs a Devanagari font subset); structured data and social preview image.
-14. Turnstile CAPTCHA and a shared rate-limit store if spam or scaling require it.
-15. Retention/anonymisation of old appointments; visual-regression and load tests.
-16. Confirm the `The destination stream closed early` e2e server log lines are only aborted-connection noise.
+8. Real-device review (iOS Safari, Android Chrome) of booking, the staff booking form, the schedule on a phone and the WhatsApp link.
+9. Self-service staff password reset / MFA screen (today: `npm run admin:create -- --reset-password`).
+10. Today's printable reception list; appointments CSV export (deferred by owner).
+11. Patient self-cancel with a verified secret (deferred by owner).
+12. Staff booking "right now" for walk-ins inside the minimum-notice window (today the clinic lowers `min_notice_minutes`).
+13. Edit clinic details, doctors, services and photos from the staff area instead of files.
+14. Booking source in the n8n payload (version 2); n8n confirmation/reminder workflows.
+15. Hindi/Marathi copy (needs a Devanagari font subset); structured data and social preview image.
+16. Turnstile CAPTCHA and a shared rate-limit store if spam or scaling require it.
+17. Retention/anonymisation of old appointments; visual-regression and load tests.
+18. Confirm the `The destination stream closed early` e2e server log lines are only aborted-connection noise.
 
 ## Resume locally (on `main`)
 

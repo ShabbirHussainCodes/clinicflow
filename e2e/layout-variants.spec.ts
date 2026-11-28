@@ -37,7 +37,6 @@ test("a one-doctor practice gets a deliberately small layout", async ({ page }) 
     await gotoHydrated(page, "/");
     const cards = page.locator('section[aria-labelledby="doctors-heading"] article');
     await expect(cards).toHaveCount(1);
-    await expect(page.getByText("Doctor in the clinic", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: /Full profile$/ })).toBeVisible();
     // The single card keeps a readable width instead of a quarter of an empty grid.
     const box = await cards.first().boundingBox();

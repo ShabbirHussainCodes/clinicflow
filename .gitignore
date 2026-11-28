@@ -27,3 +27,6 @@ supabase/.branches/
 .DS_Store
 npm-debug.log*
 .vercel
+
+# full-size source images (kept locally, never served or committed; see public/ASSETS.md)
+assets-originals/

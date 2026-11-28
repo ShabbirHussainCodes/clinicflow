@@ -34,7 +34,7 @@ export default async function ServicesPage() {
           showDoctors
         />
 
-        <div className="mt-14 flex flex-col items-start justify-between gap-5 border-l-2 border-brand-700 bg-sand-50 p-6 sm:flex-row sm:items-center sm:p-8">
+        <div className="mt-14 flex flex-col items-start justify-between gap-5 rounded-lg bg-sage-100/70 p-6 sm:flex-row sm:items-center sm:p-8">
           <div>
             <h2 className="font-sans text-xl font-semibold tracking-normal">
               Not sure which service to choose?

@@ -107,9 +107,16 @@ describe("release check", () => {
   it("flags the starter's demo wording and the example's fictional data", () => {
     const gates = releaseGates(siteContent, readClinicSetup(EXAMPLE).setup);
     const text = gates.join("\n");
-    expect(text).toMatch(/testimonialsNote is set/);
     expect(text).toMatch(/Registration no\. 0000 \(sample\)/);
     expect(text).toMatch(/setup files: .*\.example/);
+  });
+
+  it("refuses a testimonials note (demo reviews must never go live)", () => {
+    const gates = releaseGates(
+      { ...siteContent, testimonialsNote: "Sample testimonials for this demonstration." },
+      null,
+    );
+    expect(gates.join("\n")).toMatch(/testimonialsNote is set/);
   });
 
   it("passes wording and setup without demo or placeholder text", () => {

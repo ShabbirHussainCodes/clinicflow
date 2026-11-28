@@ -35,7 +35,7 @@ export function DoctorPortrait({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-md",
+        "relative overflow-hidden",
         shape === "portrait" ? "aspect-[4/5]" : "aspect-square",
         photoUrl ? "bg-sand-100" : (TONES[tone] ?? TONES.teal),
         className,

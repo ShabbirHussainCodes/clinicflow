@@ -30,17 +30,21 @@ export function LocationSection({ catalog, now }: { catalog: Catalog; now: Date 
   const today = weekdayOf(todayInZone(clinic.timezone, now));
 
   return (
-    <section id="contact" aria-labelledby="contact-heading" className="py-16 sm:py-20 lg:py-24">
+    <section
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="scroll-mt-24 bg-surface py-16 sm:py-20 lg:py-24"
+    >
       <div className="container-page">
-        <p className="eyebrow eyebrow-rule mb-4">Visit and contact</p>
-        <h2 id="contact-heading" className="max-w-2xl text-[1.75rem] sm:text-[2.25rem]">
+        <p className="eyebrow">Location and hours</p>
+        <h2 id="contact-heading" className="mt-3 max-w-2xl text-[1.875rem] sm:text-[2.5rem]">
           Find us in {localityOf(clinic)}
         </h2>
 
         <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:gap-20">
           <div>
             <address className="not-italic">
-              <p className="font-display text-[1.5rem] font-medium leading-snug">{clinic.name}</p>
+              <p className="text-xl font-semibold leading-snug">{clinic.name}</p>
               <p className="mt-2 flex gap-3 text-ink-700">
                 <MapPin className="mt-1 size-4 shrink-0 text-brand-600" aria-hidden="true" />
                 <span>

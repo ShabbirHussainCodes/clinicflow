@@ -12,13 +12,6 @@ const sourceSans = localFont({
   display: "swap",
 });
 
-const sourceSerif = localFont({
-  src: "../assets/fonts/source-serif-4-latin-wght-normal.woff2",
-  variable: "--font-source-serif",
-  weight: "200 900",
-  display: "swap",
-});
-
 export function generateMetadata(): Metadata {
   return {
     metadataBase: new URL(getSiteUrl()),
@@ -33,12 +26,12 @@ export function generateMetadata(): Metadata {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#fbf9f5",
+  themeColor: "#f7f8fa",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${sourceSans.variable} ${sourceSerif.variable}`}>
+    <html lang="en-IN" className={sourceSans.variable}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

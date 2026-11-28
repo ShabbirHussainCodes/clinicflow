@@ -9,7 +9,8 @@ import path from "node:path";
  *
  *   public/doctors/<doctor-slug>.jpg       portrait of that doctor (4:5 works best)
  *   public/clinic/hero.jpg                 wide photo for the top of the home page
- *   public/clinic/about.jpg                photo of the clinic for the About section
+ *   public/clinic/about.jpg                photo of the clinic (reception) for "The clinic" section
+ *   public/clinic/room.jpg                 consultation room beside the services list
  *   public/clinic/map.jpg                  screenshot of the map for the Visit section
  *   public/brand/logo.svg                  full logo (replaces the written clinic name)
  *   public/brand/logo-light.svg            same logo for dark backgrounds (footer); optional
@@ -38,7 +39,7 @@ export function doctorPhoto(slug: string): string | null {
   return find("doctors", slug, RASTER);
 }
 
-export function clinicPhoto(name: "hero" | "about" | "map"): string | null {
+export function clinicPhoto(name: "hero" | "about" | "room" | "map"): string | null {
   return find("clinic", name, RASTER);
 }
 

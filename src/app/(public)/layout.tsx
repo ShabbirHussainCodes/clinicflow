@@ -42,8 +42,8 @@ export default async function PublicLayout({ children }: { children: React.React
   const nav: NavItem[] = [
     { href: "/services", label: "Services" },
     { href: "/doctors", label: "Doctors" },
-    ...(siteContent.about ? [{ href: "/#about", label: "About" }] : []),
-    { href: "/#contact", label: "Contact" },
+    ...(siteContent.about ? [{ href: "/#about", label: "The clinic" }] : []),
+    { href: "/#contact", label: "Location" },
   ];
 
   return (
@@ -55,8 +55,9 @@ export default async function PublicLayout({ children }: { children: React.React
         Skip to main content
       </a>
       {showDemoNotice ? (
-        <div className="bg-brand-900 px-4 py-2 text-center text-xs text-brand-100 sm:text-[0.8125rem]">
-          Demonstration site: {clinic.name} is a fictional clinic. No real appointments are made.
+        <div className="bg-ink-900 px-4 py-2 text-center text-xs text-sand-100 sm:text-[0.8125rem]">
+          <span className="font-semibold text-white">Demo website.</span> {clinic.name} is a
+          fictional clinic, the photos are sample images and no real appointments are made.
         </div>
       ) : null}
       <UtilityBar

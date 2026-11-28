@@ -1,5 +1,34 @@
 # Build report
 
+## Redesign: real demo images, restored information — 28 November 2026 (later the same day)
+
+Branch `main`, base `3ccfa64`. **Uncommitted for owner review**, together with the redesign entry below.
+
+- **Images integrated:** the owner's 7 Google Flow images (record in `public/ASSETS.md`). Served as WebP exports made with `sharp` (about 410 KB in total instead of about 16 MB; hero 2400×1792 6.66 MB → 2000×1493 106 KB, transparency flattened). The supplied PNGs moved to the git-ignored `assets-originals/`, so the loader can only find the WebP files (verified in the browser: every `<img>` uses `.webp`). The hero still carries Google's visible AI-image mark (lower right, visible on phones); it was not edited or cropped away.
+- **Owner-approved restorations:** facts line from the database under the hero actions (active doctors, services bookable online, days open); a small "Call the clinic" link on large screens; up to two lines of weekly timings on home doctor cards (experience and languages stay on the profile).
+- **Fixes:** the home "All services" link is always shown; README and DECISIONS 14 no longer name the removed serif font. No code references to the deleted serif files or `facts-row.tsx` remain.
+- **Test made date-independent:** `e2e/booking-reliability.spec.ts` (calendar month buttons) assumed a later month is always reachable. Earlier test runs today had filled Dr. Meera's 28–30 November slots, so the calendar opened on December, the last month of the 30-day window, and "Next month" was correctly disabled. The test now moves to whichever month is open and keeps every assertion. Local test bookings were not removed.
+
+**Visual review (production build, real images):** 1440, 768, 390 (iPhone 13) and 320 px; doctors page; reduced motion. Faces are uncropped in the hero (4:3 phones, 5:4 desktop) and portraits (4:5 cards, narrow 4:5 thumbnails on phones); the 3D loops sit over the desk and the desktop note over the patient's back; no horizontal overflow; booking actions visible in the first screen down to 320 px.
+
+**Verification (actual runs):** lint and typecheck clean; unit **168 passed**; database **115 passed**; full browser suite on a fresh production build **74 passed, 1 failed** (the calendar test above), then the fixed calendar spec and the redesign spec run twice each: **28 passed** (includes 3 new checks: facts counted from the database, WebP photos and timings on every card, desktop-only call link). Demo data intact (4 active doctors). Local production measurement on this machine: desktop load 302 ms, LCP 296 ms (hero image), 493 KB uncompressed JS before load, 3D chunk 541 KB after load; Pixel 7 profile load 149 ms, LCP 116 ms, no 3D chunk.
+
+**Still open:** physical phones and 200% browser zoom not checked directly; the image licence/usage basis is for the owner to confirm (manifest); `next`/`zod` audit advisories (pre-existing) remain.
+
+## Approved navy/blue redesign (public site) — 28 November 2026
+
+Branch `main`, base `3ccfa64` (owner committed the concept and blueprint). **Uncommitted for owner review.** Implemented from `docs/design/approved-homepage-concept.png` and `docs/design/DESIGN_BLUEPRINT.md`.
+
+- **Tokens and type:** navy ink, action blue `#2457E6`, aqua support, cool canvas, 8–20 px radii, Source Sans only (serif removed). Same token names, so the staff area follows (sidebar now navy). Contrast table in `docs/DESIGN.md`.
+- **Home page:** demo disclosure; header with Services, Doctors, The clinic, Location and "Book an appointment"; hero with headline, Book + "Meet our doctors", large photo, 3D loops at its edge and a decorative "A simpler way to book" note; live availability band (real links, honest empty state); numbered service rows that start a booking beside a room photo; doctor cards (horizontal on phones); the clinic story with reception photo; three-step booking explanation with the clinic's confirmation note; FAQ cards; location and hours; navy closing panel; navy footer. Fictional testimonials and the facts row removed.
+- **3D:** `three` 0.187.0 (pinned). `src/components/public/hero-sculpture.tsx` (static SVG + lazy loader) and `sculpture-scene.ts` (procedural loops, 7 s ease-out, paused off screen/hidden tab). Phones, reduced motion and missing WebGL keep the static drawing.
+- **Inner pages:** new page header, services help panel, doctors grid (≤ 3 columns, anchors per doctor, sample labels), booking and confirmation follow the tokens.
+- **Images:** `docs/design/IMAGE_PROMPTS.md` (7 prompts, ratios, exact file names) for the owner's Google Flow images; `public/ASSETS.md` manifest; new `room` slot in `src/lib/public-images.ts`. **The images in `public/` are labelled temporary placeholders, not the design result.**
+
+**Verification (actual runs):** lint and typecheck clean; unit **168 passed** (one expectation split: the demo no longer sets `testimonialsNote`, so the gate is now tested with an explicit note); database **115 passed**; full browser suite on a fresh production build **65 passed, 1 failed** (the one-doctor layout test still looked for the removed facts row; that line was removed and the test re-run green); targeted re-run of accessibility (axe on all public and admin pages, booking steps, confirmation), layout variants, public site and the 6 new redesign tests: **25 passed**. Demo data restored afterwards (4 active doctors). Screenshots reviewed at 1440 px and 390 px. Local production measurement (this machine, not a field result): desktop load event 295 ms, LCP 280 ms, 493 KB uncompressed JS before load, the 3D chunk (541 KB uncompressed) only after load; Pixel 7 profile load 152 ms, LCP 148 ms, no 3D chunk.
+
+**Not done / limits:** real images not yet supplied, so the final visual review against the concept, image cropping and photo performance are still open; 200% zoom checked only through the 768 px overflow test; no physical devices; `npm audit --omit=dev` reports pre-existing advisories for `next` (critical) and `zod` (high), not caused by this change.
+
 ## Reliability, booking wording, polish, staff booking and Open WhatsApp — 28 November 2026
 
 Branch `main`, base `ade81ce`. **Uncommitted for owner review.** Local Docker Supabase only; one forward migration applied with `supabase migration up` (no reset, seed untouched). Hosted projects were not touched.

@@ -43,14 +43,18 @@ test("deep-link requests recover when their initial action fails", async ({ page
 test("month buttons preserve one keyboard tab stop in the visible calendar", async ({ page }) => {
   await gotoHydrated(page, booking);
   await expect(page.locator('button[data-date][tabindex="0"]')).toHaveCount(1);
+  // The calendar opens on the month of the first free date, which can be the last month of the
+  // booking window (for example when earlier test runs filled this month). Move whichever way is open.
   const next = page.getByRole("button", { name: "Next month" });
-  await next.click();
+  const previous = page.getByRole("button", { name: "Previous month" });
+  const forward = await next.isEnabled();
+  await (forward ? next : previous).click();
   const stop = page.locator('button[data-date][tabindex="0"]');
   await expect(stop).toHaveCount(1);
   await stop.focus();
-  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press(forward ? "ArrowLeft" : "ArrowRight");
   await expect(page.locator('button[data-date][tabindex="0"]')).toBeFocused();
-  await page.getByRole("button", { name: "Previous month" }).click();
+  await (forward ? previous : next).click();
   await expect(page.locator('button[data-date][tabindex="0"]')).toHaveCount(1);
 });
 

@@ -109,7 +109,7 @@ export function AdminShell({
       </a>
 
       {/* Desktop rail */}
-      <aside className="hidden bg-brand-900 lg:block">
+      <aside className="hidden bg-ink-900 lg:block">
         <div className="sticky top-0 flex h-dvh flex-col justify-between p-5">
           <div className="space-y-8">
             <Link
@@ -147,7 +147,7 @@ export function AdminShell({
         onClick={(event) => {
           if (event.target === drawerRef.current) setOpenFor(null);
         }}
-        className="m-0 h-dvh max-h-none w-72 max-w-[85vw] bg-brand-900 p-0 text-brand-50 backdrop:bg-ink-900/50 open:animate-fade-in lg:hidden"
+        className="m-0 h-dvh max-h-none w-72 max-w-[85vw] bg-ink-900 p-0 text-brand-50 backdrop:bg-ink-900/50 open:animate-fade-in lg:hidden"
       >
         <div className="flex h-full flex-col justify-between p-5">
           <div className="space-y-8">

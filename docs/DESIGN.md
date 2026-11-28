@@ -1,48 +1,43 @@
 # Design system
 
-Direction: a printed-stationery look for a real neighbourhood clinic. Warm paper, one deep brand colour, serif headlines, ruled lists, almost no shadow. The clinic's own name and photographs carry the identity. ClinicFlow appears only in the staff area and as a small footer credit.
+Approved direction (28 November 2026, `docs/design/approved-homepage-concept.png` and `docs/design/DESIGN_BLUEPRINT.md`): a bright, calm clinic site with navy ink, one clear blue for actions, soft aqua supporting panels, large human photographs and a small decorative 3D element in the hero. The clinic's own name and photographs carry the identity. ClinicFlow appears only in the staff area and as a small footer credit.
 
 ## Principles
 
-- **Real content, not slogans.** The hero says what the clinic is and where it is. The facts row is computed from the data (number of doctors, combined years, services, days open). Opening hours are the true merged working hours of the doctors, with "Open now" or "Closed now" worked out in the clinic's own time zone.
-- **Typography leads.** Source Serif 4 for headings and Source Sans 3 for text (both SIL Open Font License, bundled locally, Latin subset, about 80 KB together). Left-aligned text, a measured line length, tabular numerals for times and phone numbers.
-- **Structure instead of decoration.** Hairline rules and generous space replace cards, shadows, gradients, icon tiles and illustrations. Sections use different layouts (ruled list, ruled columns, definition lists, accordion, table) rather than one card grid repeated.
-- **Honest imagery.** Photographs are slots filled by file name (see [CUSTOMIZE.md](CUSTOMIZE.md)). With no photo, the page uses a finished no-photo layout: the live availability panel beside the headline, and a ruled doctor directory with initials badges. No cartoon art, no stock images, no fake map.
-- **Booking first.** Each doctor's next free times sit in the hero and are real links that open the booking form with that time selected. Phones get a Call and Book bar pinned to the bottom.
+- **Real content, not slogans.** Live next-free times come from the booking database; opening hours and "Open now / Closed now" are computed in the clinic's time zone, including clinic-wide closures. No invented ratings, facts or testimonials (the demo shows none).
+- **Booking first.** "Book an appointment" is the one primary label (the compact phone bar says "Book"). Every next-free time is a link that opens the form with that time chosen.
+- **Honest imagery.** Photographs are slots filled by file name (see [CUSTOMIZE.md](CUSTOMIZE.md) and `public/ASSETS.md`). On the demo every photo is labelled "Sample image" / "Sample doctor profile". Without photos each section has a finished photo-free layout. No fabricated map.
+- **Motion that never blocks.** Content is readable before any JavaScript; the 3D loops are decorative, stop after a short introduction and are replaced by a static drawing on phones, with reduced motion or without WebGL.
 
 ## Tokens
 
-Defined in `src/app/globals.css` (`@theme`).
+Defined in `src/app/globals.css` (`@theme`). Names were kept from the first palette so every component, including the staff area, follows the new values.
 
-- Colours: `paper` and `surface` backgrounds, `sand-*` warm greys for bands and rules, `ink-*` text, `brand-*` the primary ramp (50 to 900), `sage-*` and `clay-*` supporting colours, plus status colours. Changing the `brand-*` ramp re-colours the site.
-- Type: `--font-display` (serif, headings, numerals) and `--font-sans`. Body text is 17 px. Section titles are 28 px on phones and 36 px from the `sm` breakpoint; the home page headline is 38 / 48 / 56 px.
-- Shape: radii 3 / 6 / 8 / 12 px (buttons and inputs use 6). Shadows are nearly flat.
-- Motion: one short fade-up on the hero text; everything respects `prefers-reduced-motion`.
+- Colours: `paper` #F7F8FA canvas, `surface` white, `sand-*` cool neutrals (divider `sand-200` #DCE3EA), `ink-*` navy text (`ink-900` #102A43 also for dark panels), `brand-*` action blue (`brand-700` #2457E6 primary, `brand-800` #1C43B3 hover), `sage-*` aqua support (`sage-100` #D9F3EF), plus `clay`, amber, danger, slate and violet status colours.
+- Type: Source Sans 3 for headings and text (one bundled variable font, SIL OFL); the serif was removed. Headings are bold with slightly tight tracking. Home headline 36 / 52 / 64 px, section titles 30 / 40 px, body 17 px.
+- Shape: radii 4 / 8 / 10 / 14 px, `--radius-photo` 20 px for photographs. Light shadows only on cards that need depth.
+- Motion: hero text fades up once (320 ms, 8 px); cards and buttons change colour/shadow in 150 ms; all of it respects `prefers-reduced-motion`.
 
-## Page patterns
+## Page patterns (home page order)
 
-| Part              | Pattern                                                                                                   |
-| ----------------- | --------------------------------------------------------------------------------------------------------- |
-| Top of every page | optional demo strip, utility bar (open or closed, address, phone; large screens), sticky header           |
-| Header            | clinic logo or monogram with the name; four links; phone and Book button; menu button on small screens    |
-| Hero              | eyebrow, serif headline, one paragraph, Book and Call buttons, live "Next available times" panel or photo |
-| Facts             | four figures separated by hairlines                                                                       |
-| Services          | heading column beside a ruled list; each row is one link                                                  |
-| How booking works | four columns under a dark rule                                                                            |
-| Doctors           | four columns; large portraits when photos exist, otherwise a ruled directory with initials badges         |
-| About             | text beside a ruled facilities list (and a photo when `about.jpg` exists)                                 |
-| Patients          | large serif quotes between hairlines                                                                      |
-| Questions         | native `<details>` accordion (works without JavaScript)                                                   |
-| Visit             | address and contact beside a day-by-day hours table with today marked; optional map picture               |
-| Closing           | one dark band with the two actions                                                                        |
-| Footer            | dark; clinic, links, contact; legal line, privacy and staff sign-in                                       |
-| Phones            | Call and Book bar fixed to the bottom (hidden during booking)                                             |
+| Part               | Pattern                                                                                                                                                                                                                                                                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Top of every page  | demo disclosure (when enabled), utility bar on large screens, sticky white header with Services, Doctors, The clinic, Location and "Book an appointment"                                                                                                                                                                                               |
+| Hero               | eyebrow (locality, year), headline, one paragraph, Book + "Meet our doctors", a small "Call the clinic" link on large screens, and a facts line counted from the data (doctors, services bookable online, days open); large photo with the 3D loops at its lower-left edge and a decorative "A simpler way to book" note; phones: copy, buttons, photo |
+| Live availability  | aqua band with a card per doctor and real time links; an honest message and calendar link when nothing can be shown                                                                                                                                                                                                                                    |
+| Services           | numbered rows that each start a booking for that service, beside the consultation-room photo                                                                                                                                                                                                                                                           |
+| Doctors            | cards with a 4:5 portrait, name, specialty, qualification, up to two lines of weekly timings, Book and Profile links (experience and languages stay on the profile); phones: one horizontal card per row                                                                                                                                               |
+| The clinic         | reception photo beside the story and confirmed facilities                                                                                                                                                                                                                                                                                              |
+| How booking works  | three information cards (not links) and the clinic's confirmation note                                                                                                                                                                                                                                                                                 |
+| Questions          | native `<details>` cards                                                                                                                                                                                                                                                                                                                               |
+| Location and hours | address, phone, directions link and the hours table with today marked                                                                                                                                                                                                                                                                                  |
+| Closing            | navy panel with the two actions                                                                                                                                                                                                                                                                                                                        |
+| Footer             | navy; clinic, links, contact; emergency line, privacy and staff sign-in                                                                                                                                                                                                                                                                                |
+| Phones             | Call and Book bar fixed to the bottom (hidden during booking)                                                                                                                                                                                                                                                                                          |
 
 ## Contrast
 
-Ratios computed with the WCAG formula (verify any change with a contrast checker): ink-900 on paper 13.5, ink-700 on paper 9.1, ink-500 on paper 5.2 / on white 5.5 / on sand-50 4.9, brand-700 on paper 8.0, white on brand-700 8.4, paper on brand-800 10.1,
-brand-100 on brand-800 8.3, footer text (brand-100 at 85 per cent) on brand-900 8.3, footer small print (80 per cent) 7.5, brand-200 on brand-900 8.3, sage-700 on sage-100 5.1, clay-700 on clay-100 4.8. `ink-400` (about 3.9) is used only for borders and icons, never for text.
-axe-core checks the rendered pages in CI.
+Ratios computed with the WCAG formula for the 28 November 2026 tokens: ink-900 on paper 13.8, ink-700 on paper 9.3, ink-500 on paper 6.1 / on white 6.5 / on sand-50 5.8 / on sage-100 5.5, brand-700 on paper 5.5 / on white 5.9 / on sage-100 5.0, white on brand-700 5.9 and on brand-800 8.4, brand-800 on brand-50 7.5, sand-100 on ink-900 12.3, brand-200 on ink-900 9.1, sage-700 on sage-100 5.4. The focus ring (brand-500) is 4.7 against white. `ink-400` (4.1) is used for borders and icons only. Aqua is never used for text. axe-core checks the rendered pages in the browser tests.
 
 ## Review
 

@@ -61,7 +61,8 @@ Copy files into these folders (create a folder if it does not exist). The file n
 | ---------------------------------------- | ----------------------------------------------------------- | ----------------------------------------- |
 | `public/doctors/<doctor-slug>.jpg`       | Doctor portrait: home, doctors page, booking, confirmation  | 4:5 portrait, about 800 x 1000 px         |
 | `public/clinic/hero.jpg`                 | Wide photo beside the home page headline                    | 1600 px or wider, clinic or reception     |
-| `public/clinic/about.jpg`                | Photo in the About section                                  | 4:3, 1200 px or wider                     |
+| `public/clinic/about.jpg`                | Reception photo in "The clinic" section                     | 16:9, 1400 px or wider                    |
+| `public/clinic/room.jpg`                 | Consultation room beside the services list                  | 4:3, 1200 px or wider                     |
 | `public/clinic/map.jpg`                  | Map picture in the Visit section (links to the maps app)    | screenshot about 1600 x 700 px            |
 | `public/brand/logo.svg`                  | The clinic's logo in the header (replaces the written name) | about 208 x 44 px, transparent background |
 | `public/brand/logo-light.svg` (optional) | The same logo for the dark footer                           | same                                      |
@@ -69,7 +70,8 @@ Copy files into these folders (create a folder if it does not exist). The file n
 Accepted types: `.webp`, `.jpg`, `.jpeg`, `.png`, `.avif`. Logos: `.svg`, `.png`, `.webp`.
 
 - If **any** doctor has a photo, every doctor card switches to large portraits (doctors without one show an initials tile). Add all the portraits, or none.
-- With `hero.jpg` present, the doctors' "Next available times" move into a strip under the photo.
+- The hero photo sits beside the headline; without it a soft aqua panel with the 3D loops takes its place. The live "Next available times" band always follows the hero.
+- While `SHOW_DEMO_NOTICE=true`, every photo shows a "Sample image" / "Sample doctor profile" label. Record each picture's real source in `public/ASSETS.md`.
 - Photos are resized automatically for each screen. Keep originals under about 500 KB so the repository stays small.
 - Only use pictures you own or have written permission to use. Never real patients.
 

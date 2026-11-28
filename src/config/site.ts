@@ -69,13 +69,13 @@ export const siteContent: SiteContent = {
   registration: "Registration no. 0000 (sample)",
 
   hero: {
-    headline: "Family medicine, child health and skin care in {locality}.",
+    headline: "Care for your family. Time for your questions.",
     subheadline:
-      "Doctors for every age under one roof in {city}. Pick a free time online and get your booking reference straight away.",
+      "Family medicine, child health and skin care in {locality}, {city}. Choose a doctor and a free time online and get your booking reference straight away.",
   },
 
   about: {
-    heading: "About {clinic}",
+    heading: "A welcoming space for better care.",
     paragraphs: [
       "{clinic} opened in {year} as a one-doctor practice. It has grown into a small team that looks after several generations of the same families in {locality} and the neighbouring lanes.",
       "Each visit is booked for the time it needs, from 15 minutes for a follow-up to 40 minutes for a full preventive check, so nobody is racing the clock. The times you see online are the times that are free.",
@@ -90,27 +90,10 @@ export const siteContent: SiteContent = {
     ],
   },
 
-  testimonials: [
-    {
-      quote:
-        "Booked at night, seen the next morning. Dr. Deshmukh was patient with my son, who usually cries at clinics.",
-      name: "Aarti K.",
-      context: "Parent of two",
-    },
-    {
-      quote:
-        "I like that the booking reference comes straight away. I do not have to call and wait on hold.",
-      name: "Rohit D.",
-      context: "Regular patient",
-    },
-    {
-      quote:
-        "Dr. Menon explained everything clearly and respectfully. The clinic is easy to reach and runs on time.",
-      name: "Neha S.",
-      context: "New patient",
-    },
-  ],
-  testimonialsNote: "Sample testimonials written for this demonstration. They are fictional.",
+  // The demo shows no testimonials: invented reviews are not used as social proof. Add only real,
+  // clinic-approved reviews here (quote, first name and initial, context).
+  testimonials: [],
+  testimonialsNote: null,
 
   faqs: [
     {
@@ -148,7 +131,7 @@ export const siteContent: SiteContent = {
   confirmationNote: "The clinic will call you on your mobile number to confirm.",
 
   cta: {
-    heading: "Book your visit online.",
+    heading: "Your next step to feeling better.",
     text: "Choose a doctor and a time in about a minute, or call us on {phone}.",
   },
 

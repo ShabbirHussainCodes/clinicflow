@@ -29,7 +29,7 @@ export default async function AdminLoginPage({
     <div className="grid min-h-dvh lg:grid-cols-[1fr_1.05fr]">
       <aside
         aria-hidden="true"
-        className="hidden bg-brand-900 lg:flex lg:flex-col lg:justify-between lg:p-12"
+        className="hidden bg-ink-900 lg:flex lg:flex-col lg:justify-between lg:p-12"
       >
         <Wordmark tone="light" />
         <div>

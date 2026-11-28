@@ -29,8 +29,9 @@ More: [services](docs/screenshots/services-desktop.png) · [doctors](docs/screen
 
 **Patients**
 
-- Home, services and doctors pages in the clinic's own identity: live "next available" times for each doctor, open or
-  closed now, opening hours day by day, about, FAQ, location and (fictional) testimonials
+- Home, services and doctors pages in the clinic's own identity (approved navy/blue design, large clinic photos, a small
+  decorative 3D element in the hero): live "next available" times for each doctor, open or closed now, opening hours
+  day by day, the clinic, FAQ and location. Demo photos are labelled as sample images (`public/ASSETS.md`)
 - Photographs and logo are picked up by file name (`public/`), and all wording lives in one file (`src/config/site.ts`)
 - Multistep booking: service → doctor → date and time → details → review → confirmation
 - Only real, open slots are shown (doctor hours, breaks, holidays, existing bookings, minimum notice)
@@ -85,7 +86,7 @@ security: [docs/SECURITY.md](docs/SECURITY.md).
 
 Next.js 16 (App Router, Turbopack) · React 19 · TypeScript (strict) · Tailwind CSS 4 · Zod 4 ·
 Supabase (PostgreSQL 17, Auth) via `@supabase/supabase-js` and `@supabase/ssr` · Vitest · Playwright +
-axe-core · locally bundled fonts (Source Serif 4, Source Sans 3, SIL OFL). Everything runs on free tiers.
+axe-core · a locally bundled font (Source Sans 3, SIL OFL). Everything runs on free tiers.
 
 ## Local setup
 
@@ -230,8 +231,9 @@ docs/                  architecture, database, deployment, n8n, security, testin
 
 ## Demo limitations
 
-- All clinic content, doctors, patients and testimonials are fictional. Placeholder phone numbers
-  (`+91 90000 xxxxx`) and `.example` e-mail addresses are used throughout.
+- All clinic content, doctors and patients are fictional, and the demo shows no testimonials. Placeholder phone
+  numbers (`+91 90000 xxxxx`) and `.example` e-mail addresses are used throughout. Photos are labelled sample images
+  (until the owner's Google Flow images arrive, `public/` holds labelled temporary placeholders).
 - ClinicFlow does not send SMS, WhatsApp or e-mail itself; that is what the n8n integration is for. The
   "Open WhatsApp" button only opens WhatsApp with a draft that a staff member sends by hand.
 - Patients cannot cancel or reschedule on their own; they call the clinic and staff do it.

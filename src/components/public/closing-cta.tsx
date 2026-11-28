@@ -12,16 +12,16 @@ export function ClosingCta({
   phoneHref: string;
 }) {
   return (
-    <section aria-labelledby="cta-heading" className="bg-brand-800 text-brand-50">
-      <div className="container-page flex flex-col gap-8 py-14 sm:py-16 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+    <section aria-labelledby="cta-heading" className="container-page pb-16 sm:pb-20">
+      <div className="flex flex-col gap-8 rounded-lg bg-ink-900 px-6 py-10 text-white sm:px-10 sm:py-12 lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:px-14">
         <div className="max-w-xl">
-          <h2 id="cta-heading" className="text-[1.75rem] text-paper sm:text-[2.25rem]">
+          <h2 id="cta-heading" className="text-[1.875rem] text-white sm:text-[2.5rem]">
             {heading}
           </h2>
-          <p className="mt-3 text-lg text-brand-100">{text}</p>
+          <p className="mt-3 text-lg text-sand-100">{text}</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <ButtonLink href="/book" size="lg" variant="light">
+          <ButtonLink href="/book" size="lg">
             Book an appointment
           </ButtonLink>
           <a href={phoneHref} className={buttonClasses({ variant: "outline-light", size: "lg" })}>

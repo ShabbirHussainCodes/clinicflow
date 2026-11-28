@@ -15,19 +15,19 @@ export function SiteFooter({ clinic, status }: { clinic: Clinic; status: OpenSta
   const year = new Date(nowMs()).getFullYear();
 
   return (
-    <footer className="bg-brand-900 pb-20 text-brand-100 lg:pb-0">
+    <footer className="bg-ink-900 pb-24 text-sand-100 lg:pb-0">
       <div className="container-page grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1.3fr] [&>*]:min-w-0">
         <div className="max-w-sm space-y-5">
           <ClinicBrand name={clinic.name} tone="light" />
           {clinic.description ? (
-            <p className="text-[0.9375rem] leading-relaxed text-brand-100/85">
+            <p className="text-[0.9375rem] leading-relaxed text-sand-100/85">
               {clinic.description}
             </p>
           ) : null}
           {status ? (
             <p className="text-sm">
               <span className="font-semibold text-white">{status.label}</span>{" "}
-              <span className="text-brand-100/85">{status.detail}</span>
+              <span className="text-sand-100/85">{status.detail}</span>
             </p>
           ) : null}
         </div>
@@ -116,8 +116,8 @@ export function SiteFooter({ clinic, status }: { clinic: Clinic; status: OpenSta
         </div>
       </div>
 
-      <div className="border-t border-brand-800">
-        <div className="container-page space-y-4 py-6 text-[0.8125rem] leading-relaxed text-brand-100/80">
+      <div className="border-t border-white/15">
+        <div className="container-page space-y-4 py-6 text-[0.8125rem] leading-relaxed text-sand-100/80">
           <p className="max-w-3xl">
             Online booking is for planned visits only. In an emergency, call your local emergency
             number or go to the nearest hospital.

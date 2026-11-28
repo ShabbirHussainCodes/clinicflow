@@ -73,7 +73,7 @@ test.describe("public website", () => {
 
     await page
       .getByRole("navigation", { name: "Main" })
-      .getByRole("link", { name: "Contact" })
+      .getByRole("link", { name: "Location" })
       .click();
     await expect(page).toHaveURL(/\/#contact$/);
     await expect(page.locator("#contact")).toBeInViewport();
