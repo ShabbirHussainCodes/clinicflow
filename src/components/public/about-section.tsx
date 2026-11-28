@@ -12,13 +12,11 @@ export function AboutSection({
   paragraphs,
   facilities,
   image,
-  sampleImages,
 }: {
   heading: string;
   paragraphs: string[];
   facilities: string[];
   image: string | null;
-  sampleImages: boolean;
 }) {
   return (
     <section
@@ -37,7 +35,6 @@ export function AboutSection({
             src={image}
             alt="The clinic's reception and waiting area"
             sizes="(min-width: 1024px) 50vw, 100vw"
-            sample={sampleImages}
             className="aspect-[16/10] rounded-photo"
           />
         ) : null}

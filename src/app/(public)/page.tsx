@@ -32,7 +32,7 @@ export default async function HomePage() {
   const { clinic, services, doctors, openDaysPerWeek } = catalog;
   const text = (value: string) => fillText(value, clinic);
   const phoneHref = telHref(clinic.phone);
-  // Demo pictures are generated stand-ins: label them while the demo notice is on.
+  // Fictional demo doctors are labelled as sample profiles while the demo notice is on.
   const sampleImages = getEnv().SHOW_DEMO_NOTICE;
 
   const { hero, about } = siteContent;
@@ -63,7 +63,6 @@ export default async function HomePage() {
         headline={text(hero.headline ?? clinic.tagline ?? clinic.name)}
         lede={text(hero.subheadline ?? clinic.description ?? "")}
         image={clinicPhoto("hero")}
-        sampleImages={sampleImages}
         facts={facts}
         phone={clinic.phone}
         phoneHref={phoneHref}
@@ -99,13 +98,15 @@ export default async function HomePage() {
             </Link>
           </div>
           {roomPhoto ? (
-            <PhotoFrame
-              src={roomPhoto}
-              alt="A calm, tidy consultation room"
-              sizes="(min-width: 1024px) 45vw, 100vw"
-              sample={sampleImages}
-              className="aspect-[4/3] self-start rounded-photo lg:sticky lg:top-28 lg:aspect-[4/5]"
-            />
+            // Sticky on its own wrapper: next/image `fill` needs a relative parent.
+            <div className="self-start lg:sticky lg:top-28">
+              <PhotoFrame
+                src={roomPhoto}
+                alt="A calm, tidy consultation room"
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                className="aspect-[4/3] rounded-photo lg:aspect-[4/5]"
+              />
+            </div>
           ) : null}
         </div>
       </section>
@@ -143,7 +144,6 @@ export default async function HomePage() {
           paragraphs={about.paragraphs.map(text)}
           facilities={about.facilities}
           image={clinicPhoto("about")}
-          sampleImages={sampleImages}
         />
       ) : null}
 

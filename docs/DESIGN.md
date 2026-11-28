@@ -6,7 +6,7 @@ Approved direction (28 November 2026, `docs/design/approved-homepage-concept.png
 
 - **Real content, not slogans.** Live next-free times come from the booking database; opening hours and "Open now / Closed now" are computed in the clinic's time zone, including clinic-wide closures. No invented ratings, facts or testimonials (the demo shows none).
 - **Booking first.** "Book an appointment" is the one primary label (the compact phone bar says "Book"). Every next-free time is a link that opens the form with that time chosen.
-- **Honest imagery.** Photographs are slots filled by file name (see [CUSTOMIZE.md](CUSTOMIZE.md) and `public/ASSETS.md`). On the demo every photo is labelled "Sample image" / "Sample doctor profile". Without photos each section has a finished photo-free layout. No fabricated map.
+- **Honest imagery.** Photographs are slots filled by file name (see [CUSTOMIZE.md](CUSTOMIZE.md) and `public/ASSETS.md`). On the demo the notice strip says the photos are sample images and demo doctor cards are labelled "Sample doctor profile" (no badge on the photos, owner decision). Without photos each section has a finished photo-free layout. No fabricated map.
 - **Motion that never blocks.** Content is readable before any JavaScript; the 3D loops are decorative, stop after a short introduction and are replaced by a static drawing on phones, with reduced motion or without WebGL.
 
 ## Tokens

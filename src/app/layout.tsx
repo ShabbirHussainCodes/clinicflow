@@ -31,7 +31,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={sourceSans.variable}>
+    <html lang="en-IN" className={sourceSans.variable} data-scroll-behavior="smooth">
       <body className="min-h-dvh">{children}</body>
     </html>
   );

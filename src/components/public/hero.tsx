@@ -16,7 +16,6 @@ export function Hero({
   headline,
   lede,
   image,
-  sampleImages,
   facts,
   phone,
   phoneHref,
@@ -25,7 +24,6 @@ export function Hero({
   headline: string;
   lede: string;
   image: string | null;
-  sampleImages: boolean;
   /** Short counts computed from the clinic's own data, e.g. "4 doctors". */
   facts: string[];
   phone: string;
@@ -93,7 +91,6 @@ export function Hero({
               src={image}
               alt="A doctor listening to a patient in a consultation room"
               sizes="(min-width: 1024px) 52vw, 100vw"
-              sample={sampleImages}
               priority
               className="aspect-[4/3] rounded-photo lg:aspect-[5/4]"
               imageClassName="object-[60%_30%]"

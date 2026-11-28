@@ -52,10 +52,14 @@ test.describe("approved redesign", () => {
     await expect(page.getByTestId("hero-sculpture").locator("canvas")).toHaveCount(0);
   });
 
-  test("sample photos and doctor portraits are labelled on the demo", async ({ page }) => {
+  test("the demo discloses sample photos in the notice strip and labels the demo doctors", async ({
+    page,
+  }) => {
     await gotoHydrated(page, "/");
     await expect(page.getByText("Demo website.")).toBeVisible();
-    await expect(page.getByText("Sample image").first()).toBeVisible();
+    await expect(page.getByText(/the photos are sample images/)).toBeVisible();
+    // Owner decision: no badge on the photos themselves.
+    await expect(page.getByText("Sample image", { exact: true })).toHaveCount(0);
     await expect(page.getByText("Sample doctor profile").first()).toBeVisible();
   });
 

@@ -1,5 +1,16 @@
 # Build report
 
+## Photo badges removed, smooth-scroll warning fixed — 28 November 2026
+
+Branch `main`, base `cf643f3`. **Uncommitted for owner review.**
+
+- Owner request: the "Sample image" badges on the hero, room and reception photos are gone (`PhotoFrame` no longer takes a label). The demo notice strip still says the photos are sample images, and the fictional doctor cards keep "Sample doctor profile" (see DECISIONS 57).
+- Browser console warning from Next.js ("Detected `scroll-behavior: smooth` on the `<html>` element") fixed with `data-scroll-behavior="smooth"` on `<html>` in `src/app/layout.tsx`.
+- Second console warning found while checking: the room photo's `fill` image had a `sticky` parent; the sticky positioning moved to a wrapper so the image keeps a `relative` parent.
+
+**Verification (actual runs):** lint and typecheck clean; unit **168 passed**; fresh production build with the redesign, public-site, accessibility, layout-variant and mobile specs **33 passed**, and after the sticky fix redesign, public-site and layout specs **17 passed**; console on the owner's running dev server: no scroll-behavior or image-position warnings, 0 "Sample image" badges (remaining WebGL "GPU stall" lines come from the headless test browser's software renderer).
+
+
 ## Security upgrades — 28 November 2026
 
 Branch `main`, base `c295c3f`. **Uncommitted for owner review.** Dependency changes only; no application code changed.

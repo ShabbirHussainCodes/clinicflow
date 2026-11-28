@@ -71,7 +71,7 @@ Accepted types: `.webp`, `.jpg`, `.jpeg`, `.png`, `.avif`. Logos: `.svg`, `.png`
 
 - If **any** doctor has a photo, every doctor card switches to large portraits (doctors without one show an initials tile). Add all the portraits, or none.
 - The hero photo sits beside the headline; without it a soft aqua panel with the 3D loops takes its place. The live "Next available times" band always follows the hero.
-- While `SHOW_DEMO_NOTICE=true`, every photo shows a "Sample image" / "Sample doctor profile" label. Record each picture's real source in `public/ASSETS.md`.
+- While `SHOW_DEMO_NOTICE=true`, the notice strip says the photos are sample images and demo doctor cards say "Sample doctor profile". Record each picture's real source in `public/ASSETS.md`.
 - Photos are resized automatically for each screen. Keep originals under about 500 KB so the repository stays small.
 - Only use pictures you own or have written permission to use. Never real patients.
 
