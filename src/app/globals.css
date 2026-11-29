@@ -8,7 +8,7 @@
  * `--color-ink-*` ramp. Everything else follows, in the public site and the staff area. See
  * docs/CUSTOMIZE.md and docs/design/DESIGN_BLUEPRINT.md.
  *
- * Approved direction (28 Nov 2026): cool light canvas, navy ink, one clear blue for actions and a
+ * Current direction (30 Nov 2026): cool light canvas, navy ink, calm teal actions and a
  * soft aqua for supporting panels. Text/background pairings are checked for WCAG AA in
  * docs/DESIGN.md; aqua is never used for small text on white.
  */
@@ -33,16 +33,16 @@
   --color-ink-500: #486176;
   --color-ink-400: #6b7f92;
 
-  /* Action blue. 700 = primary button, 800 = hover/pressed. */
-  --color-brand-50: #eef3fe;
-  --color-brand-100: #dce6fd;
-  --color-brand-200: #b8ccfa;
-  --color-brand-400: #6a8ff0;
-  --color-brand-500: #3d6aeb;
-  --color-brand-600: #2f62ea;
-  --color-brand-700: #2457e6;
-  --color-brand-800: #1c43b3;
-  --color-brand-900: #14306e;
+  /* Calm teal actions with dark enough values for white button text. */
+  --color-brand-50: #eaf8f6;
+  --color-brand-100: #d1efeb;
+  --color-brand-200: #a9ded7;
+  --color-brand-400: #50b4aa;
+  --color-brand-500: #218f85;
+  --color-brand-600: #117e75;
+  --color-brand-700: #0b746c;
+  --color-brand-800: #075e59;
+  --color-brand-900: #064541;
 
   /* Aqua support (also the "open / success" colour). */
   --color-sage-50: #ecf9f6;

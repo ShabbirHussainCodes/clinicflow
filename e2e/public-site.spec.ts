@@ -33,7 +33,9 @@ test.describe("public website", () => {
 
   test("lists each doctor's next free times as real booking links", async ({ page }) => {
     await page.goto("/");
-    const panel = page.getByRole("region", { name: "Next available times" });
+    const panel = page.getByRole("region", {
+      name: "Prefer booking online? See the next free times.",
+    });
     await expect(panel).toBeVisible();
 
     const hrefs = await panel

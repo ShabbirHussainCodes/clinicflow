@@ -69,9 +69,9 @@ export const siteContent: SiteContent = {
   registration: "Registration no. 0000 (sample)",
 
   hero: {
-    headline: "Care for your family. Time for your questions.",
+    headline: "Care that listens. Close to home.",
     subheadline:
-      "Family medicine, child health and skin care in {locality}, {city}. Choose a doctor and a free time online and get your booking reference straight away.",
+      "Family medicine, child health and skin care in {locality}, {city}. Call our team for help, or book a visit online.",
   },
 
   about: {
@@ -131,8 +131,8 @@ export const siteContent: SiteContent = {
   confirmationNote: "The clinic will call you on your mobile number to confirm.",
 
   cta: {
-    heading: "Your next step to feeling better.",
-    text: "Choose a doctor and a time in about a minute, or call us on {phone}.",
+    heading: "We’re here when you need us.",
+    text: "Call {phone} to speak with our team, or choose a time online.",
   },
 
   whatsapp: null,

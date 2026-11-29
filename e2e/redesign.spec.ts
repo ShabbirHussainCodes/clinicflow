@@ -16,40 +16,44 @@ async function expectNotCovered(page: Page, name: string) {
 }
 
 test.describe("approved redesign", () => {
-  test("the booking actions are visible straight away and never covered by the 3D loops", async ({
+  test("the call and booking actions are visible straight away and not covered", async ({
     page,
   }) => {
     await page.goto("/");
-    // Readable without waiting for any animation or 3D.
-    await expectNotCovered(page, "Book an appointment");
-    await expectNotCovered(page, "Meet our doctors");
-    const sculpture = page.getByTestId("hero-sculpture");
-    await expect(sculpture).toHaveAttribute("aria-hidden", "true");
-    await expect(sculpture.locator("svg")).toBeAttached();
-    // After the idle-time load the canvas may appear; the actions stay uncovered either way.
-    await page.waitForTimeout(3500);
-    await expectNotCovered(page, "Book an appointment");
+    await expectNotCovered(page, "Call the clinic on");
+    await expectNotCovered(page, "Book online");
+    await expect(page.getByTestId("hero-sculpture")).toHaveCount(0);
   });
 
-  test("reduced motion keeps the static drawing and never loads the 3D scene", async ({
-    browser,
-  }) => {
+  test("reduced motion keeps the photo and actions usable", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto("/");
-    await page.waitForTimeout(3500);
-    const sculpture = page.getByTestId("hero-sculpture");
-    await expect(sculpture.locator("svg")).toBeVisible();
-    await expect(sculpture.locator("canvas")).toHaveCount(0);
-    await expect(sculpture).toHaveAttribute("data-live", "false");
+    await expect(page.locator('section[aria-labelledby="hero-heading"] img')).toBeVisible();
+    await expect(
+      page.getByRole("main").getByRole("link", { name: /Call the clinic on/ }),
+    ).toBeVisible();
     await context.close();
   });
 
-  test("phones get the static drawing only", async ({ page }) => {
+  test("phones see call first, the photo, then clinic facts", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
-    await page.waitForTimeout(3500);
-    await expect(page.getByTestId("hero-sculpture").locator("canvas")).toHaveCount(0);
+    const hero = page.locator('section[aria-labelledby="hero-heading"]');
+    const call = hero.getByRole("link", { name: /Call the clinic on/ });
+    const book = hero.getByRole("link", { name: "Book online" });
+    const photo = hero.locator("img");
+    const facts = hero.getByTestId("hero-facts-mobile");
+    await expect(call).toBeVisible();
+    await expect(book).toBeVisible();
+    await expect(photo).toBeVisible();
+    await expect(facts).toBeVisible();
+    expect(await call.evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(
+      await book.evaluate((el) => el.getBoundingClientRect().top),
+    );
+    expect(await photo.evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(
+      await facts.evaluate((el) => el.getBoundingClientRect().top),
+    );
   });
 
   test("the demo discloses sample photos in the notice strip and labels the demo doctors", async ({
@@ -111,12 +115,17 @@ test.describe("approved redesign", () => {
     await expect(page.getByTestId("doctor-timings")).toHaveCount(count);
   });
 
-  test("the desktop hero offers a call link; phones use the pinned Call button instead", async ({
-    page,
-  }) => {
+  test("the hero and pinned mobile bar both offer a call link", async ({ page }) => {
     await gotoHydrated(page, "/");
-    await expect(page.getByRole("link", { name: /Call the clinic on/ })).toBeVisible();
+    await expect(
+      page.getByRole("main").getByRole("link", { name: /Call the clinic on/ }),
+    ).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.getByRole("link", { name: /Call the clinic on/ })).toBeHidden();
+    await expect(
+      page.getByRole("main").getByRole("link", { name: /Call the clinic on/ }),
+    ).toBeVisible();
+    await expect(
+      page.locator(".no-print.fixed").getByRole("link", { name: "Call", exact: true }),
+    ).toBeVisible();
   });
 });

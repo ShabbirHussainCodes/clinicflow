@@ -38,7 +38,7 @@ export function AvailabilityPanel({
               <CalendarClock className="size-4" aria-hidden="true" /> From the live booking calendar
             </p>
             <h2 id="next-heading" className="mt-2 text-2xl sm:text-[1.75rem]">
-              Next available times
+              Prefer booking online? See the next free times.
             </h2>
           </div>
           {items.length > 0 ? (

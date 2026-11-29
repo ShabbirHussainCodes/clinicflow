@@ -72,9 +72,13 @@ export function SiteHeader({
         </nav>
 
         <div className="flex items-center gap-3">
-          <ButtonLink href="/book" size="md" className="max-sm:hidden">
-            Book an appointment
-          </ButtonLink>
+          <a
+            href={phoneHref}
+            className="hidden min-h-11 items-center gap-2 rounded-sm bg-brand-700 px-5 text-[0.9375rem] font-semibold text-white hover:bg-brand-800 sm:inline-flex"
+          >
+            <Phone className="size-4" aria-hidden="true" /> Call the clinic
+            <span className="sr-only"> on {phone}</span>
+          </a>
           <button
             type="button"
             className="flex size-11 items-center justify-center rounded-sm text-ink-900 hover:bg-sand-100 lg:hidden"
@@ -109,15 +113,15 @@ export function SiteHeader({
             </Link>
           ))}
           <div className="flex flex-col gap-3 py-5">
-            <ButtonLink href="/book" size="lg">
-              Book an appointment
-            </ButtonLink>
             <a
               href={phoneHref}
-              className="flex min-h-12 items-center justify-center gap-2 rounded-sm border border-sand-300 text-base font-semibold tabular-nums text-ink-900"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand-700 text-base font-semibold tabular-nums text-white"
             >
               <Phone className="size-4" aria-hidden="true" /> Call {phone}
             </a>
+            <ButtonLink href="/book" size="lg" variant="secondary">
+              Book online
+            </ButtonLink>
           </div>
         </nav>
       </div>

@@ -15,7 +15,10 @@ import { telHref } from "@/lib/site-text";
 export async function generateMetadata(): Promise<Metadata> {
   const { clinic } = await getCatalog();
   return {
-    title: { default: `${clinic.name} | Book an appointment`, template: `%s | ${clinic.name}` },
+    title: {
+      default: `${clinic.name} | Care, doctors and appointments`,
+      template: `%s | ${clinic.name}`,
+    },
     description: clinic.description ?? undefined,
     applicationName: clinic.name,
     openGraph: {

@@ -21,12 +21,12 @@ export function ClosingCta({
           <p className="mt-3 text-lg text-sand-100">{text}</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <ButtonLink href="/book" size="lg">
-            Book an appointment
-          </ButtonLink>
-          <a href={phoneHref} className={buttonClasses({ variant: "outline-light", size: "lg" })}>
+          <a href={phoneHref} className={buttonClasses({ variant: "light", size: "lg" })}>
             <span className="tabular-nums">Call {phone}</span>
           </a>
+          <ButtonLink href="/book" size="lg" variant="outline-light">
+            Book online
+          </ButtonLink>
         </div>
       </div>
     </section>

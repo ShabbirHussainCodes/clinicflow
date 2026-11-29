@@ -68,8 +68,6 @@ export default async function HomePage() {
         phoneHref={phoneHref}
       />
 
-      <AvailabilityPanel items={availability} phone={clinic.phone} phoneHref={phoneHref} />
-
       <section
         id="services"
         aria-labelledby="services-heading"
@@ -87,7 +85,8 @@ export default async function HomePage() {
               Everyday care. Personal attention.
             </h2>
             <p className="mt-4 max-w-xl text-[1.0625rem] text-ink-700">
-              Choose what you need and book it online. Each service has its own appointment length.
+              Explore our care, then call us if you have a question. Online booking is also
+              available.
             </p>
             <div className="mt-8">
               <ServicesList services={services.slice(0, 6)} />
@@ -137,6 +136,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <AvailabilityPanel items={availability} phone={clinic.phone} phoneHref={phoneHref} />
 
       {about ? (
         <AboutSection

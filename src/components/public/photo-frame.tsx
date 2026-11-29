@@ -14,6 +14,7 @@ export function PhotoFrame({
   priority = false,
   className,
   imageClassName,
+  unoptimized = false,
 }: {
   src: string;
   alt: string;
@@ -21,6 +22,7 @@ export function PhotoFrame({
   priority?: boolean;
   className?: string;
   imageClassName?: string;
+  unoptimized?: boolean;
 }) {
   return (
     <div className={cn("relative overflow-hidden bg-sand-100", className)}>
@@ -30,6 +32,7 @@ export function PhotoFrame({
         fill
         sizes={sizes}
         preload={priority}
+        unoptimized={unoptimized}
         loading={priority ? undefined : "lazy"}
         className={cn("object-cover", imageClassName)}
       />
