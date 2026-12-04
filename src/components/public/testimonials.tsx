@@ -2,7 +2,7 @@ import type { Testimonial } from "@/config/site";
 
 export function Testimonials({ items, note }: { items: Testimonial[]; note: string | null }) {
   return (
-    <section aria-labelledby="voices-heading" className="py-16 sm:py-20 lg:py-24">
+    <section aria-labelledby="voices-heading" className="py-12 sm:py-20 lg:py-24">
       <div className="container-page grid gap-10 lg:grid-cols-[18rem_1fr] lg:gap-16">
         <div>
           <p className="eyebrow eyebrow-rule mb-4">Patients</p>

@@ -46,6 +46,16 @@ export function fillText(
   return text.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 }
 
+/** The clinic's own map link when set in `siteContent`, otherwise a Google Maps search. */
+export function mapsUrlFor(clinicName: string, addressLines: readonly string[]): string {
+  return (
+    siteContent.mapsUrl ??
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+      `${clinicName}, ${addressLines.join(", ")}`,
+    )}`
+  );
+}
+
 /** `+91 90000 00142` -> `tel:+919000000142` */
 export function telHref(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;

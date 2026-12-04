@@ -9,6 +9,7 @@ import { STATE_FILE, serviceClient, type E2eState } from "./support";
  */
 export default async function globalSetup() {
   const supabase = serviceClient();
+  const startedAt = new Date().toISOString();
   const email = "e2e-admin@clinicflow.test";
   const password = `Pw-${randomBytes(12).toString("hex")}`;
 
@@ -64,4 +65,17 @@ export default async function globalSetup() {
     outsiderPassword,
   };
   writeFileSync(STATE_FILE, JSON.stringify(state), { mode: 0o600 });
+
+  // Playwright runs the returned function after the last test: the bookings the tests made are
+  // removed again, so the demo's staff area never fills up with "Race Test" patients. The demo
+  // seed's own patients (placeholder numbers +91 90000 xxxxx) are never touched.
+  return async () => {
+    const cleanup = serviceClient();
+    await cleanup
+      .from("appointments")
+      .delete()
+      .gte("created_at", startedAt)
+      .not("patient_phone", "like", "+9190000%");
+    await cleanup.from("automation_events").delete().gte("created_at", startedAt);
+  };
 }

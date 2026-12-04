@@ -1,5 +1,23 @@
 # Build report
 
+## Staff-area polish for client demos — 4 December 2026
+
+Branch `main`, base `1c4388f`. **Uncommitted for owner review.** Done after a UI review (ui-ux-pro-max skill) to make the demo convincing for a clinic owner.
+
+- **Demo data:** `npm run demo:refresh` rebuilds the fictional bookings around today (local database and demo clinic only). The local test bookings (219) were removed first; a backup is in git-ignored `assets-originals/`. The browser tests now delete the bookings and events they create.
+- **Phones:** the staff dashboard was 595 px wide on a 390 px screen (grid columns grew with their content) and the Automation page 676 px (a screen-reader-only label inside the scrolling table escaped its clipping). Both fixed; the overflow check now compares with the real screen width, which is why the old check missed it.
+- **Appointments list:** starts from today with a "show past bookings" link; searches still cover every booking; filters sit behind a "Filters" button on phones; quick ranges are 44 px chips.
+- **Call and Confirm** buttons for pending bookings on the dashboard and in the list (existing status action and database rules).
+- **Dashboard card:** "N of M online bookings in the last 30 days were made outside opening hours", counted from real booking times against the clinic's weekly hours (unit-tested).
+- **Patient side:** on a phone, choosing a date scrolls to the free times; an open/closed strip with Directions replaces the hidden utility bar; slightly less empty space between home-page sections; link preview image (`opengraph-image`) built from the clinic's name, tagline and hero photo; staff logo and tab icon now use the brand green.
+- `sharp` is now a direct dependency (it was already installed through Next.js).
+
+**Test change explained:** two specs located the search box with `getByLabel("Search")`. The new Call/Confirm buttons have labels such as "Call Searchable …", so that label matched several elements. They now use `getByRole("searchbox", { name: "Search" })`, which is stricter.
+
+**Verification (actual runs):** lint and typecheck clean; unit **172 passed** (4 new); database **115 passed**; full browser suite on a fresh production build **84 passed, 0 failed** (9 new: staff lists, link preview, after-hours card, phone date scroll, filters button, open/closed strip, automation page). Screenshots reviewed at 390 and 1440 px. Local demo data left as 758 fictional bookings, no test rows.
+
+**Not done / limits:** the planned "show the client's own clinic" step needs a real clinic name, services and timings (not available yet). Safari, Firefox and physical phones were not tested. The "outside opening hours" figure for the demo comes from the seed's invented booking times.
+
 ## Photo badges removed, smooth-scroll warning fixed — 28 November 2026
 
 Branch `main`, base `cf643f3`. **Uncommitted for owner review.**
@@ -9,7 +27,6 @@ Branch `main`, base `cf643f3`. **Uncommitted for owner review.**
 - Second console warning found while checking: the room photo's `fill` image had a `sticky` parent; the sticky positioning moved to a wrapper so the image keeps a `relative` parent.
 
 **Verification (actual runs):** lint and typecheck clean; unit **168 passed**; fresh production build with the redesign, public-site, accessibility, layout-variant and mobile specs **33 passed**, and after the sticky fix redesign, public-site and layout specs **17 passed**; console on the owner's running dev server: no scroll-behavior or image-position warnings, 0 "Sample image" badges (remaining WebGL "GPU stall" lines come from the headless test browser's software renderer).
-
 
 ## Security upgrades — 28 November 2026
 
@@ -60,7 +77,7 @@ Branch `main`, base `ade81ce`. **Uncommitted for owner review.** Local Docker Su
 - "Checking…" now really shows while a resend runs (the old label was unreachable). After two uncertain sends the alert says the booking system cannot be reached and points to the clinic phone.
 - New tests: unit (keep/forget rule); e2e for an unreachable booking system (503 twice, then one booking), changing the time after a lost response (shows the saved reference, no second booking), and an attempt too old to check (sends the patient to the clinic, ID dropped). Existing tests already covered lost response + "Check again", reload recovery, never-reached requests, concurrency and a taken slot.
 
-**Booking wording:** "the time you choose is the time you get" removed. Online bookings are *reserved* until staff confirm; the patient badge reads "Awaiting confirmation". How the clinic confirms is one configurable sentence, `confirmationNote` in `src/config/site.ts` (placeholder `{confirmation}`), used on the home page, FAQ and confirmation page and scanned by the release check. The privacy notice now says what a staff WhatsApp message contains. Reminder wording was already qualified ("if the clinic enables automated reminders").
+**Booking wording:** "the time you choose is the time you get" removed. Online bookings are _reserved_ until staff confirm; the patient badge reads "Awaiting confirmation". How the clinic confirms is one configurable sentence, `confirmationNote` in `src/config/site.ts` (placeholder `{confirmation}`), used on the home page, FAQ and confirmation page and scanned by the release check. The privacy notice now says what a staff WhatsApp message contains. Reminder wording was already qualified ("if the clinic enables automated reminders").
 
 **Responsive polish:** mobile hero is tighter (smaller headline, shorter demo lede, less spacing; the first doctor's free times are visible on a Pixel 7 first screen); the desktop hero column is centred against the availability panel. Staff schedule: on phones each day is a one-line summary that expands (`aria-expanded`); days with unsaved edits show "Unsaved change"; following a link (e.g. another doctor) or closing the page with unsaved hours asks first; a day with a validation error stays open; remove buttons, add-window links and doctor pills are at least 44 px.
 

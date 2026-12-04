@@ -71,7 +71,7 @@ export default async function HomePage() {
       <section
         id="services"
         aria-labelledby="services-heading"
-        className="scroll-mt-24 py-16 sm:py-20 lg:py-24"
+        className="scroll-mt-24 py-12 sm:py-20 lg:py-24"
       >
         <div
           className={cn(
@@ -110,7 +110,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="doctors-heading" className="bg-sand-50/70 py-16 sm:py-20 lg:py-24">
+      <section aria-labelledby="doctors-heading" className="bg-sand-50/70 py-12 sm:py-20 lg:py-24">
         <div className="container-page">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="max-w-2xl">

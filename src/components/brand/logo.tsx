@@ -13,7 +13,7 @@ export function LogoMark({ className }: { className?: string }) {
       aria-label="ClinicFlow"
       focusable="false"
     >
-      <rect width="40" height="40" rx="8" fill="#2457e6" />
+      <rect width="40" height="40" rx="8" fill="#0b746c" />
       <path
         d="M27.2 13.1A9.6 9.6 0 1 0 27.2 26.9"
         fill="none"

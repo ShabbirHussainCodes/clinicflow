@@ -7,6 +7,7 @@ import {
   CheckCheck,
   Clock,
   Hourglass,
+  Moon,
   Sun,
 } from "lucide-react";
 
@@ -18,7 +19,13 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/feedback";
 import { requireAdmin } from "@/lib/auth";
-import { getDashboardSummary, searchAppointments } from "@/lib/admin/queries";
+import { countOutsideOpeningHours } from "@/lib/after-hours";
+import { getCatalog } from "@/lib/data/catalog";
+import {
+  getDashboardSummary,
+  getOnlineBookingTimes,
+  searchAppointments,
+} from "@/lib/admin/queries";
 import { addDays, formatCalendarDate, hourInZone, nowMs } from "@/lib/datetime";
 
 export const dynamic = "force-dynamic";
@@ -32,8 +39,17 @@ function greeting(hour: number): string {
 
 export default async function DashboardPage() {
   const session = await requireAdmin();
-  const summary = await getDashboardSummary();
+  const [summary, catalog, bookingTimes] = await Promise.all([
+    getDashboardSummary(),
+    getCatalog(),
+    getOnlineBookingTimes(30).catch(() => []),
+  ]);
   const { today, timezone, counts } = summary;
+  const counted = countOutsideOpeningHours(bookingTimes, catalog.hoursByDay, timezone);
+  const afterHours = {
+    ...counted,
+    percent: counted.total > 0 ? Math.round((counted.outside / counted.total) * 100) : 0,
+  };
 
   const [todayList, pendingList] = await Promise.all([
     searchAppointments({ from: today, to: today, sort: "start_asc", limit: 30 }),
@@ -149,8 +165,27 @@ export default async function DashboardPage() {
         ))}
       </section>
 
-      <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="space-y-6">
+      {afterHours.total >= 5 && afterHours.outside > 0 ? (
+        <section
+          aria-label="Bookings outside opening hours"
+          className="mt-4 flex items-start gap-3 rounded-lg border border-brand-200 bg-brand-50 p-4 sm:items-center sm:p-5"
+          data-testid="after-hours"
+        >
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-brand-700">
+            <Moon className="size-5" aria-hidden="true" />
+          </span>
+          <p className="text-ink-900">
+            <strong className="font-semibold">
+              {afterHours.outside} of {afterHours.total} online bookings
+            </strong>{" "}
+            in the last 30 days were made outside opening hours ({afterHours.percent}%): the website
+            took them while the clinic was closed.
+          </p>
+        </section>
+      ) : null}
+
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-6">
           <Card className="p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-sans text-xl font-semibold tracking-normal">
@@ -227,20 +262,25 @@ export default async function DashboardPage() {
                   Nothing is waiting. You&rsquo;re all caught up.
                 </p>
               ) : (
-                <CompactAppointmentList rows={pendingList.rows} timeZone={timezone} showDate />
+                <CompactAppointmentList
+                  rows={pendingList.rows}
+                  timeZone={timezone}
+                  showDate
+                  actions
+                />
               )}
             </div>
           </Card>
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <Card className="p-5 sm:p-6">
             <h2 className="font-sans text-xl font-semibold tracking-normal">Daily appointments</h2>
             <p className="mb-4 text-sm text-ink-500">The last 7 days and the next 7 days.</p>
             <DailyBarChart days={summary.daily} today={today} />
           </Card>
 
-          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-1">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-2 xl:grid-cols-1">
             <Card className="p-5 sm:p-6">
               <h2 className="font-sans text-lg font-semibold tracking-normal">Popular services</h2>
               <p className="mb-4 text-sm text-ink-500">Last 30 days and the coming week.</p>

@@ -27,6 +27,7 @@
     "clinic:check-release": "tsx scripts/clinic.ts check-release",
     "clinic:plan": "tsx scripts/clinic.ts plan",
     "clinic:init": "tsx scripts/clinic.ts init",
+    "demo:refresh": "tsx scripts/demo-refresh.ts",
     "screenshots": "tsx scripts/capture-screenshots.ts",
     "webhook:receiver": "tsx scripts/webhook-receiver.ts"
   },
@@ -39,6 +40,7 @@
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "server-only": "^0.0.1",
+    "sharp": "0.35.5",
     "three": "0.187.0",
     "zod": "^4.6.7"
   },

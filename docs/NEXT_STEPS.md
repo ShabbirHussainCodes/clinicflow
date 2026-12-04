@@ -6,6 +6,8 @@ Status (28 November 2026): reliability fixes, consistent booking wording, respon
 
 ## Now
 
+0. **Owner:** review and commit the staff-area polish for client demos (3–4 December 2026, see BUILD_REPORT). To see the demo with today's dates: `npm run demo:refresh` (local database and the demo clinic only). The browser tests now delete the bookings they create.
+
 1. **Owner:** confirm the usage basis of the Google Flow images in `public/ASSETS.md`, and decide whether to keep or regenerate the hero (it shows Google's visible AI-image mark). Keep `assets-originals/` locally; it is not committed.
 2. **Owner:** review and commit the redesign (new dependency `three`; no database change; `.gitignore` gains `assets-originals/`).
 3. **Security:** done on 28 November 2026 (`next` 16.4.6, `zod` 4.6.7, `npm audit` 0). Re-run `npm audit` before each client launch.

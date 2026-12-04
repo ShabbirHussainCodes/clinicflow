@@ -22,7 +22,7 @@ export function AboutSection({
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="scroll-mt-24 py-16 sm:py-20 lg:py-24"
+      className="scroll-mt-24 py-12 sm:py-20 lg:py-24"
     >
       <div
         className={cn(

@@ -10,7 +10,7 @@ import { formatClinicAddress, getCatalog } from "@/lib/data/catalog";
 import { nowMs } from "@/lib/datetime";
 import { getEnv } from "@/lib/env";
 import { getOpenStatus } from "@/lib/open-status";
-import { telHref } from "@/lib/site-text";
+import { mapsUrlFor, telHref } from "@/lib/site-text";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { clinic } = await getCatalog();
@@ -68,6 +68,7 @@ export default async function PublicLayout({ children }: { children: React.React
         address={`${addressLines[0] ?? ""}, ${clinic.city}`}
         phone={clinic.phone}
         phoneHref={phoneHref}
+        directionsHref={mapsUrlFor(clinic.name, addressLines)}
       />
       <SiteHeader
         brand={<ClinicBrand name={clinic.name} />}

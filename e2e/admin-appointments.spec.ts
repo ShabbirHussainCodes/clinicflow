@@ -14,14 +14,14 @@ test.describe("appointment management", () => {
     const { reference } = await bookViaRpc(slot, `Searchable ${unique}`);
 
     await gotoHydrated(page, "/admin/appointments");
-    await page.getByLabel("Search").fill(unique.toLowerCase());
+    await page.getByRole("searchbox", { name: "Search" }).fill(unique.toLowerCase());
     await page.getByRole("button", { name: "Apply filters" }).click();
     await expect(page.getByTestId("result-count")).toContainText("1 appointment");
     await expect(
       page.getByRole("link", { name: new RegExp(`Searchable ${unique}`) }).first(),
     ).toBeVisible();
 
-    await page.getByLabel("Search").fill(reference);
+    await page.getByRole("searchbox", { name: "Search" }).fill(reference);
     await page.getByRole("button", { name: "Apply filters" }).click();
     await expect(page.getByTestId("result-count")).toContainText("1 appointment");
 

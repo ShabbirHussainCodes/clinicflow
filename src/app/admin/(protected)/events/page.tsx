@@ -86,7 +86,7 @@ export default async function EventsPage() {
             </EmptyState>
           </div>
         ) : (
-          <div className="mt-4 overflow-x-auto">
+          <div className="relative mt-4 overflow-x-auto">
             <table className="w-full min-w-[40rem] text-left text-[0.9375rem]">
               <caption className="sr-only">Automation events</caption>
               <thead className="text-xs font-semibold uppercase tracking-wider text-ink-500">

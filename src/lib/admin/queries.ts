@@ -62,6 +62,24 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
   return dashboardSchema.parse(data);
 }
 
+/** When the online bookings of the last `days` days were made (newest first, at most 3000). */
+export async function getOnlineBookingTimes(days: number): Promise<string[]> {
+  const supabase = await createSessionClient();
+  const since = new Date(Date.now() - days * 86_400_000).toISOString();
+  const { data, error } = await supabase
+    .from("appointments")
+    .select("created_at")
+    .eq("source", "web")
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(3000);
+  if (error) {
+    logger.error("admin.booking_times_failed", error);
+    throw new AdminDataError("Could not load booking times.", { cause: error });
+  }
+  return (data ?? []).map((row) => row.created_at);
+}
+
 /* ------------------------------------------------------------- appointments */
 
 export const appointmentRowSchema = z.object({

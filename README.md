@@ -185,6 +185,14 @@ set `SHOW_DEMO_NOTICE=false`. There is no self-service password reset screen yet
 `npm run admin:create -- --email <STAFF_EMAIL> --name "<NAME>" --reset-password`. Full launch checklist:
 [docs/CLIENT_INTAKE_AND_LAUNCH.md](docs/CLIENT_INTAKE_AND_LAUNCH.md).
 
+### Demo data around today
+
+The demo's bookings are generated relative to the day the seed ran. To refresh them (about three weeks of history and a few weeks ahead) without resetting the database:
+
+```bash
+npm run demo:refresh   # local database and the fictional demo clinic only
+```
+
 ## Tests and quality gates
 
 ```bash

@@ -21,7 +21,7 @@ const STEPS = [
 /** The booking process in three plain steps. Information only: the steps are not links. */
 export function HowItWorks({ confirmationNote }: { confirmationNote: string }) {
   return (
-    <section aria-labelledby="how-heading" className="bg-sage-100/60 py-16 sm:py-20">
+    <section aria-labelledby="how-heading" className="bg-sage-100/60 py-12 sm:py-20">
       <div className="container-page">
         <div className="max-w-2xl">
           <p className="eyebrow">How booking works</p>

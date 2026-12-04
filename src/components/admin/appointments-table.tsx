@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { RowActions } from "@/components/admin/row-actions";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { AppointmentRow } from "@/lib/admin/queries";
 import { formatDate, formatTime } from "@/lib/datetime";
@@ -15,7 +16,7 @@ export function AppointmentsTable({
   return (
     <>
       {/* Desktop table */}
-      <div className="hidden overflow-hidden rounded-lg border border-sand-200 bg-surface shadow-card md:block">
+      <div className="relative hidden overflow-hidden rounded-lg border border-sand-200 bg-surface shadow-card md:block">
         <table className="w-full text-left text-[0.9375rem]">
           <caption className="sr-only">Appointments</caption>
           <thead className="bg-sand-50 text-xs font-semibold uppercase tracking-wider text-ink-500">
@@ -32,8 +33,11 @@ export function AppointmentsTable({
               <th scope="col" className="px-3 py-3">
                 Status
               </th>
-              <th scope="col" className="px-5 py-3">
+              <th scope="col" className="px-3 py-3">
                 Reference
+              </th>
+              <th scope="col" className="px-5 py-3">
+                <span className="sr-only">Actions</span>
               </th>
             </tr>
           </thead>
@@ -63,8 +67,17 @@ export function AppointmentsTable({
                 <td className="px-3 py-3.5">
                   <StatusBadge status={row.status} />
                 </td>
-                <td className="whitespace-nowrap px-5 py-3.5 font-mono text-sm text-ink-700">
+                <td className="whitespace-nowrap px-3 py-3.5 font-mono text-sm text-ink-700">
                   {row.reference}
+                </td>
+                <td className="px-5 py-2">
+                  <RowActions
+                    id={row.id}
+                    patientName={row.patient_name}
+                    phone={row.patient_phone}
+                    status={row.status}
+                    className="justify-end"
+                  />
                 </td>
               </tr>
             ))}
@@ -75,11 +88,8 @@ export function AppointmentsTable({
       {/* Mobile cards */}
       <ul className="space-y-3 md:hidden">
         {rows.map((row) => (
-          <li key={row.id}>
-            <Link
-              href={`/admin/appointments/${row.id}`}
-              className="block rounded-lg border border-sand-200 bg-surface p-4 shadow-card"
-            >
+          <li key={row.id} className="rounded-lg border border-sand-200 bg-surface shadow-card">
+            <Link href={`/admin/appointments/${row.id}`} className="block rounded-lg p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold text-ink-900">{row.patient_name}</p>
@@ -95,6 +105,13 @@ export function AppointmentsTable({
               </p>
               <p className="mt-2 font-mono text-xs text-ink-500">{row.reference}</p>
             </Link>
+            <RowActions
+              id={row.id}
+              patientName={row.patient_name}
+              phone={row.patient_phone}
+              status={row.status}
+              className="px-4 pb-4"
+            />
           </li>
         ))}
       </ul>

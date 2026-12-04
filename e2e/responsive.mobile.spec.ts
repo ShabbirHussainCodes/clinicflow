@@ -1,13 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { gotoHydrated, loginAsAdmin } from "./auth";
-import { serviceClient, uniquePhone } from "./support";
+import { bookViaRpc, findFreeSlot, serviceClient, uniquePhone } from "./support";
 
 async function expectNoHorizontalScroll(page: Page, label: string) {
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
-  );
-  expect(overflow, `${label} should not scroll horizontally`).toBeLessThanOrEqual(1);
+  // Compare with the real screen width: a phone browser widens `innerWidth` to fit content that is
+  // too wide, which would hide exactly the problem this check is for.
+  const screen = page.viewportSize()!.width;
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width - screen, `${label} should not scroll horizontally`).toBeLessThanOrEqual(1);
 }
 
 test.describe("mobile layouts", () => {
@@ -142,5 +143,54 @@ test.describe("mobile layouts", () => {
     await gotoHydrated(page, "/admin/appointments/new");
     await expectNoHorizontalScroll(page, "new appointment");
     await expect(page.getByTestId("staff-submit")).toBeInViewport();
+  });
+
+  test("the home page shows open or closed and directions on a phone", async ({ page }) => {
+    await gotoHydrated(page, "/");
+    // The first one is the strip under the demo notice (the footer repeats it).
+    await expect(page.getByText(/^(Open|Closed) now$/).first()).toBeVisible();
+    const directions = page.getByRole("link", { name: /^Directions/ });
+    await expect(directions).toBeVisible();
+    expect((await directions.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(page.getByRole("banner")).toBeVisible();
+  });
+
+  test("choosing a date brings the free times into view", async ({ page }) => {
+    await gotoHydrated(page, "/book?service=general-consultation&doctor=dr-meera-iyer");
+    await page.locator('button[data-date]:not([aria-disabled="true"])').first().tap();
+    const firstTime = page.locator('input[name="slot"]').first().locator("xpath=..");
+    await expect(firstTime).toBeInViewport({ ratio: 1 });
+  });
+
+  test("staff filters sit behind a button on a phone and the dashboard fits", async ({ page }) => {
+    await loginAsAdmin(page);
+    await page.waitForLoadState("networkidle");
+    await expectNoHorizontalScroll(page, "dashboard");
+
+    await gotoHydrated(page, "/admin/appointments");
+    await expect(page.getByRole("searchbox", { name: "Search" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Today", exact: true })).toBeVisible();
+    const filters = page.getByRole("button", { name: /^Filters/ });
+    await expect(filters).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByLabel("Doctor")).toBeHidden();
+    await filters.tap();
+    await expect(filters).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByLabel("Doctor")).toBeVisible();
+    // The first booking is on the first screen, not pushed down by the filters.
+    const firstCard = page.locator("ul a[href^='/admin/appointments/']").first();
+    await filters.tap();
+    expect((await firstCard.boundingBox())!.y).toBeLessThan(page.viewportSize()!.height);
+  });
+
+  test("the automation page fits a phone when it has events", async ({ page }) => {
+    // A booking always writes an event, so the table is never empty here.
+    await bookViaRpc(
+      await findFreeSlot("dr-meera-iyer", "general-consultation", 14),
+      "Events Phone",
+    );
+    await loginAsAdmin(page);
+    await gotoHydrated(page, "/admin/events");
+    await expect(page.locator("tbody tr").first()).toBeVisible();
+    await expectNoHorizontalScroll(page, "automation events");
   });
 });

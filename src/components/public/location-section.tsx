@@ -8,7 +8,7 @@ import { formatClinicAddress, type Catalog } from "@/lib/data/catalog";
 import { formatCalendarDate, todayInZone, weekdayOf, WEEKDAY_NAMES } from "@/lib/datetime";
 import { clinicPhoto } from "@/lib/public-images";
 import { cn } from "@/lib/cn";
-import { localityOf, telHref } from "@/lib/site-text";
+import { localityOf, mapsUrlFor, telHref } from "@/lib/site-text";
 
 function describeClosure(startDate: string, endDate: string): string {
   return startDate === endDate
@@ -21,11 +21,7 @@ export function LocationSection({ catalog, now }: { catalog: Catalog; now: Date 
   const { clinic, hoursByDay, closures } = catalog;
   const upcomingClosures = closures.slice(0, 5);
   const address = formatClinicAddress(clinic);
-  const mapsUrl =
-    siteContent.mapsUrl ??
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-      `${clinic.name}, ${address.join(", ")}`,
-    )}`;
+  const mapsUrl = mapsUrlFor(clinic.name, address);
   const mapImage = clinicPhoto("map");
   const today = weekdayOf(todayInZone(clinic.timezone, now));
 
@@ -33,7 +29,7 @@ export function LocationSection({ catalog, now }: { catalog: Catalog; now: Date 
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="scroll-mt-24 bg-surface py-16 sm:py-20 lg:py-24"
+      className="scroll-mt-24 bg-surface py-12 sm:py-20 lg:py-24"
     >
       <div className="container-page">
         <p className="eyebrow">Location and hours</p>

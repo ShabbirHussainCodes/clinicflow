@@ -7,7 +7,7 @@ export function FaqSection({ items, phone }: { items: Faq[]; phone: string }) {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="scroll-mt-24 py-16 sm:py-20 lg:py-24"
+      className="scroll-mt-24 py-12 sm:py-20 lg:py-24"
     >
       <div className="container-page grid gap-10 lg:grid-cols-[18rem_1fr] lg:gap-16">
         <div>

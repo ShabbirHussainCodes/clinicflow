@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { CalendarX2, SunMedium, Sunrise, Sunset } from "lucide-react";
 
 import { Alert, Skeleton } from "@/components/ui/feedback";
@@ -50,6 +51,18 @@ export function StepDateTime({
   onSelectSlot: (startAt: string) => void;
   notice: string | null;
 }) {
+  // On a phone the free times appear below the calendar, off screen. After the patient picks a
+  // date (not for a date that came with a link) bring them into view.
+  const timesRef = useRef<HTMLDivElement>(null);
+  const handled = useRef(selectedDate);
+  useEffect(() => {
+    if (!selectedDate || slotsStatus !== "ready" || selectedDate === handled.current) return;
+    handled.current = selectedDate;
+    if (!window.matchMedia("(max-width: 1023px)").matches) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    timesRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, [selectedDate, slotsStatus]);
+
   if (datesStatus === "error") {
     return (
       <Alert tone="danger" title="We couldn't load available dates">
@@ -98,7 +111,7 @@ export function StepDateTime({
             loading={false}
           />
 
-          <div aria-live="polite" className="min-w-0">
+          <div ref={timesRef} aria-live="polite" className="min-w-0 scroll-mt-24">
             {!selectedDate ? (
               <div className="flex h-full min-h-40 flex-col items-center justify-center rounded-md border border-dashed border-sand-300 p-6 text-center text-ink-500">
                 <CalendarX2 className="mb-2 size-6 text-ink-400" aria-hidden="true" />
